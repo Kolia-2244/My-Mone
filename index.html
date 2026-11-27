@@ -6,6 +6,7 @@
 
     <meta charset="UTF-8">
 
+
     <meta
 
         name="viewport"
@@ -13,6 +14,7 @@
         content="width=device-width, initial-scale=1.0, viewport-fit=cover"
 
     >
+
 
     <meta name="theme-color" content="#070b15">
 
@@ -22,6 +24,7 @@
 
     <meta name="format-detection" content="telephone=no">
 
+
     <meta
 
         name="apple-mobile-web-app-capable"
@@ -29,6 +32,7 @@
         content="yes"
 
     >
+
 
     <meta
 
@@ -38,6 +42,7 @@
 
     >
 
+
     <meta
 
         name="apple-mobile-web-app-title"
@@ -46,11 +51,15 @@
 
     >
 
+
     <title>My Mone</title>
+
 
     <link rel="manifest" href="manifest.json">
 
+
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
 
     <link
 
@@ -59,6 +68,7 @@
         href="icons/apple-touch-icon.png"
 
     >
+
 
     <link
 
@@ -70,9 +80,12 @@
 
 </head>
 
+
 <body>
 
+
 <div id="app">
+
 
     <!-- =====================================================
 
@@ -80,15 +93,19 @@
 
     ====================================================== -->
 
+
     <header class="top-header">
 
+
         <div class="header-left">
+
 
             <div class="header-avatar" id="header-avatar">
 
                 M
 
             </div>
+
 
             <div>
 
@@ -98,6 +115,7 @@
 
                 </div>
 
+
                 <div class="header-name" id="header-name">
 
                     Микола
@@ -106,7 +124,9 @@
 
             </div>
 
+
         </div>
+
 
         <button
 
@@ -122,7 +142,10 @@
 
         </button>
 
+
     </header>
+
+
 
     <!-- =====================================================
 
@@ -130,7 +153,10 @@
 
     ====================================================== -->
 
+
     <main class="app-content">
+
+
 
         <!-- =================================================
 
@@ -138,7 +164,9 @@
 
         ================================================== -->
 
+
         <section id="page-home" class="page active">
+
 
             <div id="backup-banner" class="backup-banner" style="display:none;">
 
@@ -152,7 +180,10 @@
 
             </div>
 
+
+
             <div class="balance-card">
+
 
                 <div class="balance-top">
 
@@ -162,9 +193,12 @@
 
                 </div>
 
+
                 <div id="balance-value" class="balance-value">0 ₴</div>
 
+
                 <div class="balance-row">
+
 
                     <div class="balance-stat">
 
@@ -174,6 +208,7 @@
 
                     </div>
 
+
                     <div class="balance-stat">
 
                         <div class="balance-stat-label">Витрати</div>
@@ -182,87 +217,164 @@
 
                     </div>
 
+
                 </div>
 
-            </div>
-
-            <!-- QUICK ACTIONS -->
-
-            <div class="section-title">
-
-                Швидкі дії
 
             </div>
 
-            <div class="quick-actions">
 
-                <button
 
-                    class="quick-action expense"
+            <section class="home-analytics" aria-labelledby="home-analytics-title">
+                <div class="section-header analytics-heading">
+                    <h2 id="home-analytics-title" class="section-title">Аналітика</h2>
+                    <div class="analytics-month-selector" role="group" aria-label="Місяць аналітики">
+                        <button type="button" class="month-arrow" onclick="changeAnalyticsMonth(-1)" aria-label="Попередній місяць">‹</button>
+                        <p id="analytics-month-title" class="analytics-month-title" aria-live="polite"></p>
+                        <button type="button" class="month-arrow" onclick="changeAnalyticsMonth(1)" aria-label="Наступний місяць">›</button>
+                    </div>
+                </div>
 
-                    onclick="openExpenseModal()"
+                <div class="card cashflow-card">
+                    <dl class="analytics-overview">
+                        <div class="analytics-overview-income">
+                            <dt>Доходи</dt>
+                            <dd id="analytics-income-total">0 ₴</dd>
+                        </div>
+                        <div class="analytics-overview-expense">
+                            <dt>Витрати</dt>
+                            <dd id="analytics-expense-total">0 ₴</dd>
+                        </div>
+                        <div>
+                            <dt>Баланс</dt>
+                            <dd id="analytics-net-total">0 ₴</dd>
+                        </div>
+                    </dl>
+                    <div class="cashflow-heading">
+                        <h3 id="cashflow-title">Витрати за днями</h3>
+                        <ul class="cashflow-legend" aria-label="Місяці на графіку">
+                            <li id="expense-chart-current-legend" class="cashflow-current"></li>
+                            <li id="expense-chart-previous-legend" class="cashflow-previous"></li>
+                        </ul>
+                    </div>
+                    <div id="analytics-daily-chart" class="cashflow-chart" role="group" aria-labelledby="cashflow-title"></div>
+                    <p id="analytics-daily-detail" class="cashflow-detail" role="status"></p>
+                </div>
 
-                >
+                <section class="card spending-calendar" aria-labelledby="spending-calendar-title">
+                    <div class="spending-calendar-header">
+                        <h3 id="spending-calendar-title">Календар витрат</h3>
+                        <div class="analytics-month-selector" role="group" aria-label="Місяць календаря">
+                            <button type="button" class="month-arrow" onclick="changeAnalyticsMonth(-1)" aria-label="Попередній місяць календаря">‹</button>
+                            <p id="spending-calendar-month" class="analytics-month-title"></p>
+                            <button type="button" class="month-arrow" onclick="changeAnalyticsMonth(1)" aria-label="Наступний місяць календаря">›</button>
+                        </div>
+                    </div>
+                    <div class="spending-calendar-weekdays" aria-hidden="true">
+                        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span>
+                    </div>
+                    <div id="spending-calendar-days" class="spending-calendar-days" role="group" aria-label="Дні місяця"></div>
+                    <div class="spending-calendar-selection" aria-live="polite" aria-atomic="true">
+                        <h4 id="spending-calendar-day-heading"></h4>
+                        <p id="spending-calendar-day-total"></p>
+                    </div>
+                    <div id="spending-calendar-transactions" class="transactions-list" role="group" aria-labelledby="spending-calendar-day-heading"></div>
+                </section>
 
-                    <span class="quick-icon">
+                <div class="analytics-mode-selector" role="group" aria-label="Розділ аналітики">
+                    <button type="button" id="analytics-mode-expense" class="analytics-mode-button active"
+                        aria-pressed="true" aria-controls="monthly-analytics-content" onclick="setAnalyticsMode('expense')">Витрати</button>
+                    <button type="button" id="analytics-mode-income" class="analytics-mode-button"
+                        aria-pressed="false" aria-controls="income-analytics-content" onclick="setAnalyticsMode('income')">Доходи</button>
+                    <button type="button" id="analytics-mode-compare" class="analytics-mode-button"
+                        aria-pressed="false" aria-controls="comparison-section" onclick="setAnalyticsMode('compare')">Порівняння</button>
+                </div>
 
-                        −
+                <div id="monthly-analytics-content">
+                    <div class="analytics-summary-grid">
+                        <div class="analytics-small-card">
+                            <span>Операцій</span>
+                            <strong id="analytics-month-description">0</strong>
+                        </div>
+                        <div class="analytics-small-card">
+                            <span>Середня</span>
+                            <strong id="analytics-average">0 ₴</strong>
+                        </div>
+                        <div class="analytics-small-card">
+                            <span>Найбільша</span>
+                            <strong id="analytics-biggest">0 ₴</strong>
+                        </div>
+                    </div>
+                    <h3 class="section-title analytics-panel-title">Категорії витрат</h3>
+                    <div id="analytics-categories" class="analytics-categories"></div>
+                    <div id="analytics-category-details" class="category-details"></div>
 
-                    </span>
+                    <details class="card analytics-more">
+                        <summary>Деталі витрат</summary>
+                        <h3 class="section-title analytics-panel-title">Інсайти</h3>
+                        <div id="analytics-insights" class="insights-list"></div>
+                        <h3 class="section-title analytics-panel-title">Топ підкатегорій</h3>
+                        <div id="analytics-subcategories" class="ranking-list"></div>
+                        <h3 class="section-title analytics-panel-title">Потенціал економії</h3>
+                        <div id="analytics-saving-potential" class="saving-list"></div>
+                    </details>
+                </div>
 
-                    <span class="quick-title">Витрата</span>
+                <div id="income-analytics-content" hidden>
+                    <div class="analytics-summary-grid">
+                        <div class="analytics-small-card">
+                            <span>Операцій</span>
+                            <strong id="analytics-income-count">0</strong>
+                        </div>
+                        <div class="analytics-small-card">
+                            <span>Середній</span>
+                            <strong id="analytics-income-average">0 ₴</strong>
+                        </div>
+                        <div class="analytics-small-card">
+                            <span>Найбільший</span>
+                            <strong id="analytics-income-biggest">0 ₴</strong>
+                        </div>
+                    </div>
+                    <h3 class="section-title analytics-panel-title">Джерела доходу</h3>
+                    <div id="analytics-income-sources" class="analytics-sources"></div>
+                </div>
 
-                </button>
-
-                <button
-
-                    class="quick-action income"
-
-                    onclick="openIncomeModal()"
-
-                >
-
-                    <span class="quick-icon">
-
-                        +
-
-                    </span>
-
-                    <span class="quick-title">Дохід</span>
-
-                </button>
-
-                <button
-
-                    class="quick-action budget"
-
-                    onclick="openBudgetModal()"
-
-                >
-
-                    <span class="quick-icon">
-
-                        ◉
-
-                    </span>
-
-                    <span class="quick-title">Бюджет</span>
-
-                </button>
-
-            </div>
+                <div id="comparison-section" class="comparison-section" hidden>
+                    <div class="card analytics-comparison">
+                        <div class="analytics-comparison-periods">
+                            <fieldset class="analytics-comparison-period">
+                                <legend>Перший період</legend>
+                                <select id="comparison-first-month" class="form-input" aria-label="Місяць першого періоду" onchange="changeComparisonMonth('first')"></select>
+                                <input id="comparison-first-year" class="form-input" type="number" min="1900" max="9999" step="1" inputmode="numeric" required aria-label="Рік першого періоду" onchange="changeComparisonMonth('first')">
+                            </fieldset>
+                            <fieldset class="analytics-comparison-period">
+                                <legend>Другий період</legend>
+                                <select id="comparison-second-month" class="form-input" aria-label="Місяць другого періоду" onchange="changeComparisonMonth('second')"></select>
+                                <input id="comparison-second-year" class="form-input" type="number" min="1900" max="9999" step="1" inputmode="numeric" required aria-label="Рік другого періоду" onchange="changeComparisonMonth('second')">
+                            </fieldset>
+                        </div>
+                        <div class="analytics-comparison-actions">
+                            <button id="comparison-reset" type="button" class="text-button" onclick="resetComparisonMonths()">Скинути місяці</button>
+                        </div>
+                        <p id="comparison-period-summary" class="visually-hidden" aria-live="polite"></p>
+                        <div id="analytics-comparison-metrics"></div>
+                    </div>
+                    <h3 class="section-title analytics-panel-title">Зміни за категоріями витрат</h3>
+                    <div id="comparison-categories" class="comparison-categories"></div>
+                </div>
+            </section>
 
             <!-- MONTHLY BUDGET -->
-
-            <div class="section-title">
-
-                Бюджет
-
+            <div class="section-header">
+                <h2 class="section-title">Бюджет</h2>
+                <button type="button" class="text-button" onclick="openBudgetModal()">Змінити</button>
             </div>
 
             <div class="card budget-card">
 
+
                 <div class="card-row">
+
 
                     <div>
 
@@ -272,6 +384,7 @@
 
                         </span>
 
+
                         <strong id="home-budget">
 
                             0 ₴
@@ -280,15 +393,20 @@
 
                     </div>
 
+
                     <div class="budget-percent" id="home-budget-percent">
 
                         0%
 
                     </div>
 
+
                 </div>
 
+
+
                 <div class="progress">
+
 
                     <div
 
@@ -300,9 +418,13 @@
 
                     ></div>
 
+
                 </div>
 
+
+
                 <div class="budget-info">
+
 
                     <span>
 
@@ -316,6 +438,7 @@
 
                     </span>
 
+
                     <span>
 
                         Залишилось
@@ -328,19 +451,26 @@
 
                     </span>
 
+
                 </div>
+
 
             </div>
 
+
+
             <!-- RECENT -->
 
+
             <div class="section-header">
+
 
                 <div class="section-title no-margin">
 
                     Останні операції
 
                 </div>
+
 
                 <button
 
@@ -354,7 +484,10 @@
 
                 </button>
 
+
             </div>
+
+
 
             <div
 
@@ -364,7 +497,9 @@
 
             >
 
+
                 <div class="empty-state">
+
 
                     <div class="empty-icon">
 
@@ -372,11 +507,13 @@
 
                     </div>
 
+
                     <div>
 
                         Поки немає операцій
 
                     </div>
+
 
                     <small>
 
@@ -384,17 +521,24 @@
 
                     </small>
 
+
                 </div>
+
 
             </div>
 
+
         </section>
+
+
+
 
         <!-- =================================================
 
              TRANSACTIONS
 
         ================================================== -->
+
 
         <section
 
@@ -404,21 +548,27 @@
 
         >
 
+
             <div class="page-title">
 
                 Операції
 
             </div>
 
+
+
             <!-- SEARCH -->
 
+
             <div class="search-box">
+
 
                 <span>
 
                     🔍
 
                 </span>
+
 
                 <input
 
@@ -432,11 +582,16 @@
 
                 >
 
+
             </div>
+
+
 
             <!-- TYPE FILTER -->
 
+
             <div class="filters">
+
 
                 <button
 
@@ -452,6 +607,7 @@
 
                 </button>
 
+
                 <button
 
                     class="filter-button"
@@ -465,6 +621,7 @@
                     Витрати
 
                 </button>
+
 
                 <button
 
@@ -480,11 +637,16 @@
 
                 </button>
 
+
             </div>
+
+
 
             <!-- CATEGORY FILTER -->
 
+
             <div class="filters">
+
 
                 <button
 
@@ -500,6 +662,7 @@
 
                 </button>
 
+
                 <button
 
                     class="filter-button category-filter"
@@ -513,6 +676,7 @@
                     🍔 Їжа
 
                 </button>
+
 
                 <button
 
@@ -528,6 +692,7 @@
 
                 </button>
 
+
                 <button
 
                     class="filter-button category-filter"
@@ -541,6 +706,7 @@
                     🛍️ Покупки
 
                 </button>
+
 
                 <button
 
@@ -556,6 +722,7 @@
 
                 </button>
 
+
                 <button
 
                     class="filter-button category-filter"
@@ -569,6 +736,7 @@
                     🚬 Стіки
 
                 </button>
+
 
                 <button
 
@@ -584,6 +752,7 @@
 
                 </button>
 
+
                 <button
 
                     class="filter-button category-filter"
@@ -597,6 +766,7 @@
                     🏠 Дім
 
                 </button>
+
 
                 <button
 
@@ -612,11 +782,16 @@
 
                 </button>
 
+
             </div>
+
+
 
             <!-- TRANSACTION SUMMARY -->
 
+
             <div class="operation-summary">
+
 
                 <span id="operations-count">
 
@@ -624,15 +799,20 @@
 
                 </span>
 
+
                 <strong id="operations-total">
 
                     0 ₴
 
                 </strong>
 
+
             </div>
 
+
+
             <!-- LIST -->
+
 
             <div
 
@@ -642,7 +822,9 @@
 
             >
 
+
                 <div class="empty-state">
+
 
                     <div class="empty-icon">
 
@@ -650,495 +832,31 @@
 
                     </div>
 
+
                     <div>
 
                         Немає операцій
 
                     </div>
 
+
                 </div>
 
+
             </div>
+
 
         </section>
 
-        <!-- =================================================
 
-             ANALYTICS
 
-        ================================================== -->
-
-        <section
-
-            id="page-analytics"
-
-            class="page"
-
-        >
-
-            <div class="page-title">
-
-                Аналітика
-
-            </div>
-
-            <!-- MONTH SELECTOR -->
-
-            <div class="analytics-month-selector">
-
-                <button
-
-                    class="month-arrow"
-
-                    onclick="changeAnalyticsMonth(-1)"
-
-                >
-
-                    ‹
-
-                </button>
-
-                <div
-
-                    id="analytics-month-title"
-
-                    class="analytics-month-title"
-
-                >
-
-                    Вересень 2026
-
-                </div>
-
-                <button
-
-                    class="month-arrow"
-
-                    onclick="changeAnalyticsMonth(1)"
-
-                >
-
-                    ›
-
-                </button>
-
-            </div>
-
-            <!-- MODE -->
-
-            <div class="analytics-mode-selector">
-
-                <button
-
-                    id="analytics-mode-month"
-
-                    class="analytics-mode-button active"
-
-                    onclick="setAnalyticsMode('month')"
-
-                >
-
-                    Місяць
-
-                </button>
-
-                <button
-
-                    id="analytics-mode-compare"
-
-                    class="analytics-mode-button"
-
-                    onclick="setAnalyticsMode('compare')"
-
-                >
-
-                    Порівняння
-
-                </button>
-
-            </div>
-
-            <!-- =================================================
-
-                 NORMAL ANALYTICS
-
-            ================================================== -->
-
-            <div id="monthly-analytics-content">
-
-                <!-- TOTAL -->
-
-                <div class="analytics-main-card">
-
-                    <div class="muted">
-
-                        Витрачено за місяць
-
-                    </div>
-
-                    <div
-
-                        id="analytics-total"
-
-                        class="analytics-total"
-
-                    >
-
-                        0 ₴
-
-                    </div>
-
-                    <div
-
-                        id="analytics-month-description"
-
-                        class="analytics-description"
-
-                    >
-
-                        За цей місяць ще немає витрат
-
-                    </div>
-
-                </div>
-
-                <!-- SUMMARY -->
-
-                <div class="analytics-summary-grid">
-
-                    <div class="analytics-small-card">
-
-                        <span>
-
-                            Середня витрата
-
-                        </span>
-
-                        <strong id="analytics-average">
-
-                            0 ₴
-
-                        </strong>
-
-                    </div>
-
-                    <div class="analytics-small-card">
-
-                        <span>
-
-                            Найбільша
-
-                        </span>
-
-                        <strong id="analytics-biggest">
-
-                            0 ₴
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-                <!-- INSIGHTS -->
-
-                <div class="section-title">
-
-                    💡 Інсайти
-
-                </div>
-
-                <div
-
-                    id="analytics-insights"
-
-                    class="insights-list"
-
-                >
-
-                    <div class="insight-card">
-
-                        📊 Додай витрати, щоб отримати аналітику.
-
-                    </div>
-
-                </div>
-
-                <!-- CATEGORIES -->
-
-                <div class="section-header">
-
-                    <div class="section-title no-margin">
-
-                        Категорії
-
-                    </div>
-
-                    <span class="muted">
-
-                        Натисни на категорію
-
-                    </span>
-
-                </div>
-
-                <div
-
-                    id="analytics-categories"
-
-                    class="analytics-categories"
-
-                >
-
-                    <!-- JS inserts categories -->
-
-                </div>
-
-                <!-- CATEGORY DETAILS -->
-
-                <div
-
-                    id="analytics-category-details"
-
-                    class="category-details"
-
-                >
-
-                </div>
-
-                <!-- DAILY -->
-
-                <div class="section-title">
-
-                    Витрати по днях
-
-                </div>
-
-                <div class="chart-card">
-
-                    <div
-
-                        id="analytics-daily-chart"
-
-                        class="daily-chart"
-
-                    >
-
-                    </div>
-
-                </div>
-
-                <!-- TOP SUBCATEGORIES -->
-
-                <div class="section-title">
-
-                    Топ підкатегорій
-
-                </div>
-
-                <div
-
-                    id="analytics-subcategories"
-
-                    class="ranking-list"
-
-                >
-
-                </div>
-
-                <!-- SAVING POTENTIAL -->
-
-                <div class="section-title">
-
-                    💰 Потенціал економії
-
-                </div>
-
-                <div
-
-                    id="analytics-saving-potential"
-
-                    class="saving-list"
-
-                >
-
-                </div>
-
-            </div>
-
-            <!-- =================================================
-
-                 COMPARISON
-
-            ================================================== -->
-
-            <div
-
-                id="comparison-section"
-
-                class="comparison-section"
-
-                style="display: none;"
-
-            >
-
-                <div class="comparison-main-card">
-
-                    <div class="comparison-period">
-
-                        <div>
-
-                            <span>
-
-                                Поточний місяць
-
-                            </span>
-
-                            <strong id="comparison-current-month">
-
-                                Вересень 2026
-
-                            </strong>
-
-                        </div>
-
-                        <div class="comparison-arrow">
-
-                            VS
-
-                        </div>
-
-                        <div>
-
-                            <span>
-
-                                Попередній
-
-                            </span>
-
-                            <strong id="comparison-previous-month">
-
-                                Серпень 2026
-
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="comparison-result-card">
-
-                    <div class="muted">
-
-                        Різниця у витратах
-
-                    </div>
-
-                    <div
-
-                        id="comparison-difference"
-
-                        class="comparison-difference neutral"
-
-                    >
-
-                        0 ₴
-
-                    </div>
-
-                    <div
-
-                        id="comparison-percent"
-
-                        class="comparison-percent"
-
-                    >
-
-                        0%
-
-                    </div>
-
-                    <div
-
-                        id="comparison-message"
-
-                        class="comparison-message"
-
-                    >
-
-                        Поки недостатньо даних для порівняння.
-
-                    </div>
-
-                </div>
-
-                <!-- CATEGORY COMPARISON -->
-
-                <div class="section-title">
-
-                    Категорії
-
-                </div>
-
-                <div
-
-                    id="comparison-categories"
-
-                    class="comparison-categories"
-
-                >
-
-                </div>
-
-                <!-- TOTALS -->
-
-                <div class="comparison-summary-grid">
-
-                    <div class="comparison-small-card">
-
-                        <span>
-
-                            Поточний місяць
-
-                        </span>
-
-                        <strong id="comparison-current-total">
-
-                            0 ₴
-
-                        </strong>
-
-                    </div>
-
-                    <div class="comparison-small-card">
-
-                        <span>
-
-                            Попередній місяць
-
-                        </span>
-
-                        <strong id="comparison-previous-total">
-
-                            0 ₴
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
 
         <!-- =================================================
 
              INSTALLMENTS
 
         ================================================== -->
+
 
         <section
 
@@ -1148,13 +866,17 @@
 
         >
 
+
             <div class="page-title">
 
                 Оплата частинами
 
             </div>
 
+
+
             <div class="installment-intro">
+
 
                 <div class="installment-intro-icon">
 
@@ -1162,13 +884,16 @@
 
                 </div>
 
+
                 <div>
+
 
                     <strong>
 
                         Твої покупки в ОЧ
 
                     </strong>
+
 
                     <p>
 
@@ -1178,17 +903,23 @@
 
                     </p>
 
+
                 </div>
+
 
             </div>
 
+
+
             <!-- BANK CARDS -->
+
 
             <div class="section-title">
 
                 Банківські картки
 
             </div>
+
 
             <div
 
@@ -1198,19 +929,26 @@
 
             >
 
+
                 <!-- Картки банків малює app.js (renderBankCards) -->
+
 
             </div>
 
+
+
             <!-- INSTALLMENTS -->
 
+
             <div class="section-header">
+
 
                 <div class="section-title no-margin">
 
                     Мої покупки
 
                 </div>
+
 
                 <span
 
@@ -1224,7 +962,10 @@
 
                 </span>
 
+
             </div>
+
+
 
             <div
 
@@ -1234,7 +975,9 @@
 
             >
 
+
                 <div class="empty-state">
+
 
                     <div class="empty-icon">
 
@@ -1242,11 +985,13 @@
 
                     </div>
 
+
                     <div>
 
                         Немає покупок в ОЧ
 
                     </div>
+
 
                     <small>
 
@@ -1254,17 +999,24 @@
 
                     </small>
 
+
                 </div>
+
 
             </div>
 
+
         </section>
+
+
+
 
         <!-- =================================================
 
              BUDGET
 
         ================================================== -->
+
 
         <section
 
@@ -1274,19 +1026,24 @@
 
         >
 
+
             <div class="page-title">
 
                 Бюджет
 
             </div>
 
+
+
             <div class="budget-big-card">
+
 
                 <div class="muted">
 
                     Місячний бюджет
 
                 </div>
+
 
                 <div
 
@@ -1300,7 +1057,9 @@
 
                 </div>
 
+
                 <div class="progress">
+
 
                     <div
 
@@ -1312,9 +1071,13 @@
 
                     ></div>
 
+
                 </div>
 
+
+
                 <div class="budget-info">
+
 
                     <span>
 
@@ -1328,6 +1091,7 @@
 
                     </span>
 
+
                     <span>
 
                         Залишилось
@@ -1340,7 +1104,10 @@
 
                     </span>
 
+
                 </div>
+
+
 
                 <button
 
@@ -1354,15 +1121,20 @@
 
                 </button>
 
+
             </div>
 
+
+
             <!-- CATEGORY BUDGET -->
+
 
             <div class="section-title">
 
                 Витрати по категоріях
 
             </div>
+
 
             <div
 
@@ -1372,17 +1144,23 @@
 
             >
 
+
             </div>
+
+
 
             <!-- GOALS -->
 
+
             <div class="section-header">
+
 
                 <div class="section-title no-margin">
 
                     🎯 Цілі
 
                 </div>
+
 
                 <button
 
@@ -1396,7 +1174,10 @@
 
                 </button>
 
+
             </div>
+
+
 
             <div
 
@@ -1406,7 +1187,9 @@
 
             >
 
+
                 <div class="empty-state">
+
 
                     <div class="empty-icon">
 
@@ -1414,11 +1197,13 @@
 
                     </div>
 
+
                     <div>
 
                         Немає цілей
 
                     </div>
+
 
                     <small>
 
@@ -1426,17 +1211,24 @@
 
                     </small>
 
+
                 </div>
+
 
             </div>
 
+
         </section>
+
+
+
 
         <!-- =================================================
 
              SETTINGS
 
         ================================================== -->
+
 
         <section
 
@@ -1446,15 +1238,20 @@
 
         >
 
+
             <div class="page-title">
 
                 Налаштування
 
             </div>
 
+
+
             <!-- PROFILE -->
 
+
             <div class="settings-profile card">
+
 
                 <div
 
@@ -1468,7 +1265,9 @@
 
                 </div>
 
+
                 <div>
+
 
                     <div class="muted">
 
@@ -1476,19 +1275,26 @@
 
                     </div>
 
+
                     <strong id="settings-current-name">
 
                         Микола
 
                     </strong>
 
+
                 </div>
+
 
             </div>
 
+
+
             <!-- PROFILE NAME -->
 
+
             <div class="settings-group">
+
 
                 <div class="settings-label">
 
@@ -1496,15 +1302,19 @@
 
                 </div>
 
+
                 <div class="settings-card">
 
+
                     <div class="settings-row">
+
 
                         <span>
 
                             Ім'я
 
                         </span>
+
 
                         <input
 
@@ -1516,7 +1326,9 @@
 
                         >
 
+
                     </div>
+
 
                     <button
 
@@ -1530,13 +1342,19 @@
 
                     </button>
 
+
                 </div>
+
 
             </div>
 
+
+
             <!-- DATA -->
 
+
             <div class="settings-group">
+
 
                 <div class="settings-label">
 
@@ -1544,7 +1362,9 @@
 
                 </div>
 
+
                 <div class="settings-card">
+
 
                     <button
 
@@ -1553,6 +1373,7 @@
                         onclick="exportData()"
 
                     >
+
 
                         <span>
 
@@ -1567,6 +1388,7 @@
                         </span>
 
                     </button>
+
 
                     <button
 
@@ -1590,7 +1412,10 @@
 
                     </button>
 
+
+
                     <label class="settings-row-button">
+
 
                         <span>
 
@@ -1598,11 +1423,13 @@
 
                         </span>
 
+
                         <span>
 
                             ›
 
                         </span>
+
 
                         <input
 
@@ -1618,7 +1445,10 @@
 
                         >
 
+
                     </label>
+
+
 
                     <button
 
@@ -1628,11 +1458,13 @@
 
                     >
 
+
                         <span>
 
                             🗑️ Очистити всі дані
 
                         </span>
+
 
                         <span>
 
@@ -1640,15 +1472,22 @@
 
                         </span>
 
+
                     </button>
+
 
                 </div>
 
+
             </div>
+
+
 
             <!-- ABOUT -->
 
+
             <div class="settings-group">
+
 
                 <div class="settings-label">
 
@@ -1656,9 +1495,12 @@
 
                 </div>
 
+
                 <div class="settings-card">
 
+
                     <div class="settings-row">
+
 
                         <span>
 
@@ -1666,15 +1508,20 @@
 
                         </span>
 
+
                         <span class="muted">
 
                             v2.1
 
                         </span>
 
+
                     </div>
 
+
+
                     <div class="settings-row">
+
 
                         <span>
 
@@ -1682,13 +1529,16 @@
 
                         </span>
 
+
                         <span class="muted">
 
                             На цьому пристрої
 
                         </span>
 
+
                     </div>
+
 
                     <div class="settings-row">
 
@@ -1698,6 +1548,7 @@
 
                     </div>
 
+
                     <div class="settings-row">
 
                         <span>Сховище</span>
@@ -1706,13 +1557,20 @@
 
                     </div>
 
+
                 </div>
+
 
             </div>
 
+
         </section>
 
+
     </main>
+
+
+
 
     <!-- =====================================================
 
@@ -1720,103 +1578,42 @@
 
     ====================================================== -->
 
-    <nav class="bottom-nav">
 
-        <button
+    <nav class="bottom-nav" aria-label="Основна навігація">
 
-            class="nav-item active"
+        <button type="button" class="nav-item active" data-page="home" onclick="showPage('home')" aria-current="page">
 
-            data-page="home"
-
-            onclick="showPage('home')"
-
-        >
-
-            <span class="nav-icon">
-
-                🏠
-
-            </span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg></span>
 
             <span class="nav-label">Головна</span>
 
         </button>
 
-        <button
+        <button type="button" class="nav-item" data-page="transactions" onclick="showPage('transactions')">
 
-            class="nav-item"
-
-            data-page="transactions"
-
-            onclick="showPage('transactions')"
-
-        >
-
-            <span class="nav-icon">
-
-                💸
-
-            </span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
 
             <span class="nav-label">Операції</span>
 
         </button>
 
-        <button
-
-            class="nav-item"
-
-            data-page="analytics"
-
-            onclick="showPage('analytics')"
-
-        >
-
-            <span class="nav-icon">
-
-                📊
-
-            </span>
-
-            <span class="nav-label">Аналітика</span>
-
+        <button type="button" id="add-operation-button" class="nav-item nav-add"
+            aria-label="Додати операцію" aria-haspopup="dialog" aria-controls="add-operation-modal" onclick="openAddOperationModal()">
+            <span class="nav-add-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="nav-label">Додати</span>
         </button>
 
-        <button
+        <button type="button" class="nav-item" data-page="installments" onclick="showPage('installments')">
 
-            class="nav-item"
-
-            data-page="installments"
-
-            onclick="showPage('installments')"
-
-        >
-
-            <span class="nav-icon">
-
-                💳
-
-            </span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></span>
 
             <span class="nav-label">ОЧ</span>
 
         </button>
 
-        <button
+        <button type="button" class="nav-item" data-page="budget" onclick="showPage('budget')">
 
-            class="nav-item"
-
-            data-page="budget"
-
-            onclick="showPage('budget')"
-
-        >
-
-            <span class="nav-icon">
-
-                🎯
-
-            </span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
 
             <span class="nav-label">Бюджет</span>
 
@@ -1824,6 +1621,32 @@
 
     </nav>
 
+
+</div>
+
+
+
+
+<div id="add-operation-modal" class="modal">
+    <div class="modal-backdrop" onclick="closeModal('add-operation-modal')" aria-hidden="true"></div>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-operation-title">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+            <h2 id="add-operation-title">Додати операцію</h2>
+            <button type="button" class="modal-close" onclick="closeModal('add-operation-modal')" aria-label="Закрити">×</button>
+        </div>
+        <div class="modal-body operation-options">
+            <button type="button" id="add-expense-option" class="operation-option operation-option-expense" onclick="chooseOperationType('expense')">
+                <span class="operation-option-icon" aria-hidden="true">−</span>
+                <span>Витрата</span>
+            </button>
+            <button type="button" class="operation-option operation-option-income" onclick="chooseOperationType('income')">
+                <span class="operation-option-icon" aria-hidden="true">+</span>
+                <span>Дохід</span>
+            </button>
+            <button type="button" class="secondary-button operation-option-cancel" onclick="closeModal('add-operation-modal')">Скасувати</button>
+        </div>
+    </div>
 </div>
 
 <!-- =========================================================
@@ -1831,6 +1654,7 @@
      EXPENSE MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -1840,6 +1664,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -1848,21 +1673,30 @@
 
     ></div>
 
-    <div class="modal-content">
+
+
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
 
-            <h2>
+
+            <h2 id="expense-modal-title">
 
                 Нова витрата
 
             </h2>
 
+
             <button
 
+                type="button"
                 class="modal-close"
+                aria-label="Закрити"
 
                 onclick="closeModal('expense-modal')"
 
@@ -1872,9 +1706,14 @@
 
             </button>
 
+
         </div>
 
+
+
         <div class="modal-body">
+
+
 
             <!-- Швидке додавання: два поля + зрозумілі підказки -->
 
@@ -1891,6 +1730,7 @@
                 </div>
 
             </div>
+
 
             <label class="expense-field-label" for="expense-amount">
 
@@ -1919,6 +1759,7 @@
                 <span>₴</span>
 
             </div>
+
 
             <label class="expense-field-label" for="expense-description">
 
@@ -1970,9 +1811,11 @@
 
             </div>
 
+
             <div class="expense-chip-heading">Спробуй одним натисканням</div>
 
             <div id="expense-presets" class="expense-presets" aria-label="Популярні витрати"></div>
+
 
             <div id="expense-prediction" class="prediction expense-category-preview" role="status" aria-live="polite">
 
@@ -2008,6 +1851,7 @@
 
             </div>
 
+
             <!-- Вибір вручну відкривається лише за бажанням -->
 
             <div id="expense-category-picker" class="expense-category-picker" hidden>
@@ -2040,6 +1884,7 @@
 
             <select id="expense-category-select" hidden aria-hidden="true" tabindex="-1"></select>
 
+
             <!-- ОЧ: як у попередній версії, доступна без додаткових меню -->
 
             <div class="installment-toggle expense-oc-toggle">
@@ -2062,9 +1907,12 @@
 
                     </div>
 
+
             <!-- INSTALLMENT FIELDS -->
 
+
             <div id="installment-fields" class="installment-fields">
+
 
                 <label class="form-label">
 
@@ -2072,7 +1920,9 @@
 
                 </label>
 
+
                 <div class="bank-selector">
+
 
                     <button
 
@@ -2092,6 +1942,7 @@
 
                     </button>
 
+
                     <button
 
                         type="button"
@@ -2109,6 +1960,7 @@
                         <span class="bank-option-name">Приват</span>
 
                     </button>
+
 
                     <button
 
@@ -2128,13 +1980,17 @@
 
                     </button>
 
+
                 </div>
+
+
 
                 <label class="form-label">
 
                     Термін
 
                 </label>
+
 
                 <select
 
@@ -2146,11 +2002,13 @@
 
                 >
 
+
                     <option value="">
 
                         Обери термін
 
                     </option>
+
 
                     <option value="2">2 місяці</option>
 
@@ -2198,9 +2056,13 @@
 
                     <option value="24">24 місяці</option>
 
+
                 </select>
 
+
+
                 <div id="installment-preview" class="installment-preview" style="display:none;">
+
 
                     <span class="installment-preview-label">
 
@@ -2208,15 +2070,19 @@
 
                     </span>
 
+
                     <strong id="installment-monthly-payment" class="installment-preview-value">
 
                         —
 
                     </strong>
 
+
                 </div>
 
+
             </div>
+
 
             <button
 
@@ -2230,17 +2096,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      INCOME MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2250,6 +2123,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2258,21 +2132,30 @@
 
     ></div>
 
-    <div class="modal-content">
+
+
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="income-modal-title">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
 
-            <h2>
+
+            <h2 id="income-modal-title">
 
                 Новий дохід
 
             </h2>
 
+
             <button
 
+                type="button"
                 class="modal-close"
+                aria-label="Закрити"
 
                 onclick="closeModal('income-modal')"
 
@@ -2282,17 +2165,23 @@
 
             </button>
 
+
         </div>
+
+
 
         <div class="modal-body">
 
-            <label class="form-label">
+
+            <label class="form-label" for="income-amount">
 
                 Сума
 
             </label>
 
+
             <div class="amount-input-wrapper">
+
 
                 <input
 
@@ -2308,19 +2197,24 @@
 
                 >
 
+
                 <span>
 
                     ₴
 
                 </span>
 
+
             </div>
 
-            <label class="form-label">
+
+
+            <label class="form-label" for="income-description">
 
                 Опис
 
             </label>
+
 
             <input
 
@@ -2334,9 +2228,12 @@
 
             >
 
-            <label class="form-label">Дата</label>
+
+
+            <label class="form-label" for="income-date">Дата</label>
 
             <input id="income-date" class="form-input" type="date">
+
 
             <button
 
@@ -2350,17 +2247,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      DETAILS MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2370,6 +2274,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2378,17 +2283,24 @@
 
     ></div>
 
+
+
     <div class="modal-content">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
+
 
             <h2>
 
                 Деталі
 
             </h2>
+
 
             <button
 
@@ -2402,7 +2314,10 @@
 
             </button>
 
+
         </div>
+
+
 
         <div
 
@@ -2412,17 +2327,24 @@
 
         >
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      BUDGET MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2432,6 +2354,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2440,17 +2363,24 @@
 
     ></div>
 
+
+
     <div class="modal-content">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
+
 
             <h2>
 
                 Місячний бюджет
 
             </h2>
+
 
             <button
 
@@ -2464,9 +2394,13 @@
 
             </button>
 
+
         </div>
 
+
+
         <div class="modal-body">
+
 
             <label class="form-label">
 
@@ -2474,7 +2408,9 @@
 
             </label>
 
+
             <div class="amount-input-wrapper">
+
 
                 <input
 
@@ -2490,13 +2426,17 @@
 
                 >
 
+
                 <span>
 
                     ₴
 
                 </span>
 
+
             </div>
+
+
 
             <button
 
@@ -2510,17 +2450,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      GOAL MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2530,6 +2477,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2538,17 +2486,24 @@
 
     ></div>
 
+
+
     <div class="modal-content">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
+
 
             <h2>
 
                 Нова ціль
 
             </h2>
+
 
             <button
 
@@ -2562,15 +2517,20 @@
 
             </button>
 
+
         </div>
 
+
+
         <div class="modal-body">
+
 
             <label class="form-label">
 
                 Назва цілі
 
             </label>
+
 
             <input
 
@@ -2584,13 +2544,17 @@
 
             >
 
+
+
             <label class="form-label">
 
                 Скільки потрібно?
 
             </label>
 
+
             <div class="amount-input-wrapper">
+
 
                 <input
 
@@ -2606,13 +2570,17 @@
 
                 >
 
+
                 <span>
 
                     ₴
 
                 </span>
 
+
             </div>
+
+
 
             <button
 
@@ -2626,17 +2594,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      ADD MONEY TO GOAL MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2646,6 +2621,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2654,17 +2630,24 @@
 
     ></div>
 
+
+
     <div class="modal-content">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
+
 
             <h2>
 
                 Поповнити ціль
 
             </h2>
+
 
             <button
 
@@ -2678,9 +2661,13 @@
 
             </button>
 
+
         </div>
 
+
+
         <div class="modal-body">
+
 
             <div
 
@@ -2694,13 +2681,17 @@
 
             </div>
 
+
+
             <label class="form-label">
 
                 Сума
 
             </label>
 
+
             <div class="amount-input-wrapper">
+
 
                 <input
 
@@ -2716,13 +2707,17 @@
 
                 >
 
+
                 <span>
 
                     ₴
 
                 </span>
 
+
             </div>
+
+
 
             <button
 
@@ -2736,17 +2731,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      INSTALLMENT INFO MODAL
 
 ========================================================= -->
+
 
 <div
 
@@ -2756,6 +2758,7 @@
 
 >
 
+
     <div
 
         class="modal-backdrop"
@@ -2764,17 +2767,24 @@
 
     ></div>
 
+
+
     <div class="modal-content">
+
 
         <div class="modal-handle"></div>
 
+
+
         <div class="modal-header">
+
 
             <h2>
 
                 Оплата частинами
 
             </h2>
+
 
             <button
 
@@ -2788,7 +2798,10 @@
 
             </button>
 
+
         </div>
+
+
 
         <div
 
@@ -2798,11 +2811,17 @@
 
         >
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
@@ -2810,13 +2829,18 @@
 
 ========================================================= -->
 
+
 <div id="edit-modal" class="modal">
+
 
     <div class="modal-backdrop" onclick="closeModal('edit-modal')"></div>
 
+
     <div class="modal-content">
 
+
         <div class="modal-handle"></div>
+
 
         <div class="modal-header">
 
@@ -2826,9 +2850,12 @@
 
         </div>
 
+
         <div class="modal-body">
 
+
             <label class="form-label">Сума</label>
+
 
             <div class="amount-input-wrapper">
 
@@ -2838,9 +2865,11 @@
 
             </div>
 
+
             <label class="form-label">Опис</label>
 
             <input id="edit-description" class="form-input" type="text" autocomplete="off">
+
 
             <div id="edit-category-group">
 
@@ -2850,9 +2879,11 @@
 
             </div>
 
+
             <label class="form-label">Дата</label>
 
             <input id="edit-date" class="form-input" type="date">
+
 
             <button class="primary-button large" onclick="saveEditedTransaction()">
 
@@ -2860,17 +2891,24 @@
 
             </button>
 
+
         </div>
+
 
     </div>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
      TOAST
 
 ========================================================= -->
+
 
 <div
 
@@ -2880,11 +2918,13 @@
 
 >
 
+
     <span id="toast-icon" class="toast-icon">
 
         ✓
 
     </span>
+
 
     <span id="toast-message" class="toast-message">
 
@@ -2892,9 +2932,14 @@
 
     </span>
 
+
     <button id="toast-action" class="toast-action" type="button" style="display:none;"></button>
 
+
 </div>
+
+
+
 
 <!-- =========================================================
 
@@ -2902,9 +2947,10 @@
 
 ========================================================= -->
 
+
 <script src="app.js"></script>
+
 
 </body>
 
 </html>
-

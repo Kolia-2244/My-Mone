@@ -6,11 +6,13 @@
 
    ========================================================= */
 
+
 /* =========================================================
 
    GLOBAL DATA
 
    ========================================================= */
+
 
 /* Безпечний доступ до localStorage (Safari Private, переповнення, зіпсовані дані) */
 
@@ -28,6 +30,7 @@ function safeGet(key) {
 
 }
 
+
 function safeSet(key, value) {
 
     try {
@@ -43,6 +46,7 @@ function safeSet(key, value) {
     }
 
 }
+
 
 function loadArray(key) {
 
@@ -60,6 +64,7 @@ function loadArray(key) {
 
 }
 
+
 function loadNumber(key) {
 
     const number = Number(safeGet(key));
@@ -67,6 +72,7 @@ function loadNumber(key) {
     return Number.isFinite(number) ? number : 0;
 
 }
+
 
 let transactions = loadArray("myMoneTransactions");
 
@@ -86,21 +92,31 @@ let editingTransactionId = null;
 
 let selectedGoalId = null;
 
+
 let analyticsDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-let analyticsMode = "month";
+let analyticsMode = "expense";
+
+let selectedAnalyticsDay = null;
+
+let comparisonMonths = null;
+
 
 let currentTransactionType = "all";
 
 let currentCategoryFilter = "all";
 
+
 let selectedAnalyticsCategory = null;
+
+
 
 /* =========================================================
 
    CONSTANTS
 
    ========================================================= */
+
 
 const MONTHS = [
 
@@ -130,6 +146,7 @@ const MONTHS = [
 
 ];
 
+
 const SHORT_MONTHS = [
 
     "Січ",
@@ -158,11 +175,14 @@ const SHORT_MONTHS = [
 
 ];
 
+
+
 /* =========================================================
 
    CATEGORIES
 
    ========================================================= */
+
 
 const categories = {
 
@@ -208,6 +228,7 @@ const categories = {
 
     },
 
+
     "Одяг": {
 
         icon: "👕",
@@ -236,6 +257,7 @@ const categories = {
 
     },
 
+
     "Їжа": {
 
         icon: "🍔",
@@ -260,6 +282,7 @@ const categories = {
 
     },
 
+
     "Стіки": {
 
         icon: "🚬",
@@ -275,6 +298,7 @@ const categories = {
         }
 
     },
+
 
     "Покупки": {
 
@@ -298,6 +322,7 @@ const categories = {
 
     },
 
+
     "Розваги": {
 
         icon: "🎮",
@@ -319,6 +344,7 @@ const categories = {
         }
 
     },
+
 
     "Дім": {
 
@@ -346,11 +372,14 @@ const categories = {
 
 };
 
+
+
 /* =========================================================
 
    KEYWORDS
 
    ========================================================= */
+
 
 const categoryRules = [
 
@@ -376,6 +405,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Транспорт",
@@ -392,6 +422,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Транспорт",
@@ -406,6 +437,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Транспорт",
@@ -419,6 +451,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -440,6 +473,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Транспорт",
@@ -453,6 +487,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -474,6 +509,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Одяг",
@@ -489,6 +525,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -506,6 +543,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Одяг",
@@ -521,6 +559,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -541,6 +580,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -565,6 +605,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -593,6 +634,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -648,6 +690,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Їжа",
@@ -672,6 +715,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Їжа",
@@ -689,6 +733,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -709,6 +754,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -740,6 +786,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Стіки",
@@ -761,6 +808,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -791,6 +839,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -828,6 +877,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Покупки",
@@ -854,6 +904,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Покупки",
@@ -877,6 +928,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -904,6 +956,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Розваги",
@@ -923,6 +976,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -948,6 +1002,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Розваги",
@@ -965,6 +1020,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -992,6 +1048,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Дім",
@@ -1016,6 +1073,7 @@ const categoryRules = [
 
     },
 
+
     {
 
         category: "Дім",
@@ -1039,6 +1097,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -1065,6 +1124,7 @@ const categoryRules = [
         ]
 
     },
+
 
     {
 
@@ -1096,11 +1156,14 @@ const categoryRules = [
 
 ];
 
+
+
 /* =========================================================
 
    HELPERS
 
    ========================================================= */
+
 
 function $(id) {
 
@@ -1108,9 +1171,11 @@ function $(id) {
 
 }
 
+
 function formatMoney(value) {
 
     const number = Number(value) || 0;
+
 
     return new Intl.NumberFormat("uk-UA", {
 
@@ -1121,6 +1186,7 @@ function formatMoney(value) {
     }).format(number) + " ₴";
 
 }
+
 
 function normalizeText(text) {
 
@@ -1135,6 +1201,7 @@ function normalizeText(text) {
         .replace(/\s+/g, " ");
 
 }
+
 
 function saveData() {
 
@@ -1154,21 +1221,25 @@ function saveData() {
 
     ].every(Boolean);
 
+
     if (!ok) {
 
         showToast("⚠️", "Не вдалося зберегти дані на цьому пристрої");
 
     }
 
+
     return ok;
 
 }
+
 
 function cleanId(value) {
 
     return String(value || "").replace(/[^\w.\-]/g, "_");
 
 }
+
 
 function parseAmount(value) {
 
@@ -1182,6 +1253,7 @@ function parseAmount(value) {
 
     );
 
+
     return Number.isFinite(number)
 
         ? Math.round(number * 100) / 100
@@ -1189,6 +1261,7 @@ function parseAmount(value) {
         : 0;
 
 }
+
 
 function sumAmount(list) {
 
@@ -1202,15 +1275,18 @@ function sumAmount(list) {
 
 }
 
+
 function generateId() {
 
     return Date.now() + Math.random().toString(16).slice(2);
 
 }
 
+
 function getTodayISO() {
 
     const date = new Date();
+
 
     const year = date.getFullYear();
 
@@ -1218,17 +1294,21 @@ function getTodayISO() {
 
     const day = String(date.getDate()).padStart(2, "0");
 
+
     return `${year}-${month}-${day}`;
 
 }
+
 
 function parseDate(value) {
 
     if (!value) return new Date();
 
+
     if (typeof value === "string") {
 
         const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
 
         if (match) {
 
@@ -1246,7 +1326,9 @@ function parseDate(value) {
 
     }
 
+
     const date = new Date(value);
+
 
     if (Number.isNaN(date.getTime())) {
 
@@ -1254,13 +1336,16 @@ function parseDate(value) {
 
     }
 
+
     return date;
 
 }
 
+
 function formatDate(value) {
 
     const date = parseDate(value);
+
 
     return date.toLocaleDateString("uk-UA", {
 
@@ -1274,6 +1359,7 @@ function formatDate(value) {
 
 }
 
+
 function getMonthKey(date = new Date()) {
 
     return `${date.getFullYear()}-${String(
@@ -1284,6 +1370,7 @@ function getMonthKey(date = new Date()) {
 
 }
 
+
 function getMonthKeyFromString(value) {
 
     const date = parseDate(value);
@@ -1292,9 +1379,11 @@ function getMonthKeyFromString(value) {
 
 }
 
+
 function isSameMonth(dateValue, year, month) {
 
     const date = parseDate(dateValue);
+
 
     return (
 
@@ -1305,6 +1394,7 @@ function isSameMonth(dateValue, year, month) {
     );
 
 }
+
 
 function getExpenses() {
 
@@ -1320,6 +1410,7 @@ function getExpenses() {
 
 }
 
+
 function getIncomeTransactions() {
 
     return transactions.filter(
@@ -1334,17 +1425,21 @@ function getIncomeTransactions() {
 
 }
 
+
+
 /* =========================================================
 
    MIGRATION
 
    ========================================================= */
 
+
 function migrateData() {
 
     let changed = false;
 
     const cleaned = [];
+
 
     customRules = customRules.filter(
 
@@ -1362,6 +1457,7 @@ function migrateData() {
 
     );
 
+
     transactions.forEach(transaction => {
 
         if (!transaction || typeof transaction !== "object") {
@@ -1372,7 +1468,9 @@ function migrateData() {
 
         }
 
+
         const item = { ...transaction };
+
 
         if (item.type !== "income" && item.type !== "expense") {
 
@@ -1382,7 +1480,9 @@ function migrateData() {
 
         }
 
+
         item.amount = Number(item.amount);
+
 
         if (!Number.isFinite(item.amount) || item.amount <= 0 || item.deleted) {
 
@@ -1391,6 +1491,7 @@ function migrateData() {
             return;
 
         }
+
 
         if (item.category === "Автомобіль") {
 
@@ -1402,6 +1503,7 @@ function migrateData() {
 
         }
 
+
         if (item.store) {
 
             delete item.store;
@@ -1410,7 +1512,9 @@ function migrateData() {
 
         }
 
+
         const id = item.id ? cleanId(item.id) : generateId();
+
 
         if (id !== item.id) {
 
@@ -1420,9 +1524,11 @@ function migrateData() {
 
         }
 
+
         if (item.installmentId) {
 
             const linked = cleanId(item.installmentId);
+
 
             if (linked !== item.installmentId) {
 
@@ -1434,6 +1540,7 @@ function migrateData() {
 
         }
 
+
         if (!item.date || Number.isNaN(new Date(item.date).getTime())) {
 
             item.date = new Date().toISOString();
@@ -1441,6 +1548,7 @@ function migrateData() {
             changed = true;
 
         }
+
 
         if (item.type === "expense" && !categories[item.category]) {
 
@@ -1452,17 +1560,21 @@ function migrateData() {
 
         }
 
+
         cleaned.push(item);
 
     });
 
+
     transactions = cleaned;
+
 
     /* Старі версії зберігали загальний дохід окремим числом.
 
        Тепер дохід рахується з операцій — переносимо різницю. */
 
     const legacyIncome = loadNumber("myMoneIncome");
+
 
     if (legacyIncome > 0) {
 
@@ -1474,9 +1586,11 @@ function migrateData() {
 
         const difference = legacyIncome - known;
 
+
         if (difference > 0.009) {
 
             const now = new Date().toISOString();
+
 
             transactions.push({
 
@@ -1496,13 +1610,16 @@ function migrateData() {
 
         }
 
+
         safeSet("myMoneIncome", "0");
 
         changed = true;
 
     }
 
+
     const installmentsBefore = JSON.stringify(installments);
+
 
     installments = installments
 
@@ -1528,11 +1645,13 @@ function migrateData() {
 
             result.description = String(result.description || "Покупка");
 
+
             if (!Array.isArray(result.payments)) {
 
                 result.payments = [];
 
             }
+
 
             if (!categories[result.category]) {
 
@@ -1542,11 +1661,14 @@ function migrateData() {
 
             }
 
+
             return result;
 
         });
 
+
     const goalsBefore = JSON.stringify(goals);
+
 
     goals = goals
 
@@ -1566,6 +1688,7 @@ function migrateData() {
 
         }));
 
+
     if (
 
         changed ||
@@ -1582,17 +1705,21 @@ function migrateData() {
 
 }
 
+
 /* =========================================================
 
    CATEGORY DETECTION
 
    ========================================================= */
 
+
 let categoryKeywordIndex = null;
+
 
 function buildKeywordIndex() {
 
     const list = [];
+
 
     categoryRules.forEach(rule => {
 
@@ -1600,7 +1727,9 @@ function buildKeywordIndex() {
 
             const kw = normalizeText(keyword);
 
+
             if (!kw) return;
+
 
             /* "футболка" → також ловить "футболку", "футболки" */
 
@@ -1612,23 +1741,28 @@ function buildKeywordIndex() {
 
                     : kw;
 
+
             list.push({ kw, stem, rule });
 
         });
 
     });
 
+
     /* Довші ключові слова мають пріоритет ("bolt food" над "bolt") */
 
     list.sort((a, b) => b.kw.length - a.kw.length);
+
 
     categoryKeywordIndex = list;
 
 }
 
+
 function keywordMatches(text, entry) {
 
     const padded = ` ${text} `;
+
 
     if (entry.kw.length <= 3) {
 
@@ -1636,15 +1770,18 @@ function keywordMatches(text, entry) {
 
     }
 
+
     return padded.includes(` ${entry.stem}`);
 
 }
+
 
 function findCustomRule(text) {
 
     const padded = ` ${text} `;
 
     let best = null;
+
 
     customRules.forEach(rule => {
 
@@ -1660,19 +1797,24 @@ function findCustomRule(text) {
 
     });
 
+
     return best;
 
 }
+
 
 function saveCustomRule(description, category, subcategory) {
 
     const key = normalizeText(description);
 
+
     if (!key || key.length < 2) return;
+
 
     customRules = customRules.filter(rule => rule.key !== key);
 
     customRules.unshift({ key, category, subcategory });
+
 
     if (customRules.length > 300) {
 
@@ -1682,6 +1824,7 @@ function saveCustomRule(description, category, subcategory) {
 
 }
 
+
 function categoryOptionsHTML(includeAuto) {
 
     let html = includeAuto
@@ -1690,9 +1833,11 @@ function categoryOptionsHTML(includeAuto) {
 
         : "";
 
+
     Object.entries(categories).forEach(([category, info]) => {
 
         html += `<optgroup label="${escapeAttribute(category)}">`;
+
 
         Object.entries(info.subcategories).forEach(([sub, icon]) => {
 
@@ -1700,13 +1845,16 @@ function categoryOptionsHTML(includeAuto) {
 
         });
 
+
         html += "</optgroup>";
 
     });
 
+
     return html;
 
 }
+
 
 function fillCategorySelects() {
 
@@ -1716,6 +1864,7 @@ function fillCategorySelects() {
 
     }
 
+
     if ($("edit-category-select")) {
 
         $("edit-category-select").innerHTML = categoryOptionsHTML(false);
@@ -1724,9 +1873,11 @@ function fillCategorySelects() {
 
 }
 
+
 function parseCategoryValue(value) {
 
     const [category, subcategory] = String(value || "").split("|");
+
 
     if (
 
@@ -1750,13 +1901,16 @@ function parseCategoryValue(value) {
 
     }
 
+
     return null;
 
 }
 
+
 function detectCategory(description) {
 
     const text = normalizeText(description);
+
 
     if (!text) {
 
@@ -1764,7 +1918,9 @@ function detectCategory(description) {
 
     }
 
+
     const rule = findCustomRule(text);
+
 
     if (rule) {
 
@@ -1784,11 +1940,13 @@ function detectCategory(description) {
 
     }
 
+
     if (!categoryKeywordIndex) {
 
         buildKeywordIndex();
 
     }
+
 
     for (const entry of categoryKeywordIndex) {
 
@@ -1816,9 +1974,11 @@ function detectCategory(description) {
 
     }
 
+
     return null;
 
 }
+
 
 function detectCategoryOrDefault(description) {
 
@@ -1836,11 +1996,13 @@ function detectCategoryOrDefault(description) {
 
 }
 
+
 /* =========================================================
 
    CATEGORY ICON
 
    ========================================================= */
+
 
 function getCategoryIcon(category, subcategory = "") {
 
@@ -1858,15 +2020,19 @@ function getCategoryIcon(category, subcategory = "") {
 
     }
 
+
     return categories[category]?.icon || "💰";
 
 }
+
+
 
 /* =========================================================
 
    PREDICTION
 
    ========================================================= */
+
 
 /* Common example names are inserted using DOM text (no previous-name suggestions). */
 
@@ -1888,6 +2054,7 @@ const expenseExamples = [
 
 let expensePickerCategory = "";
 
+
 function createExpenseChip(label, value, icon = "") {
 
     const button = document.createElement("button");
@@ -1904,6 +2071,7 @@ function createExpenseChip(label, value, icon = "") {
 
 }
 
+
 function renderExpenseExamples() {
 
     const presets = $("expense-presets");
@@ -1918,7 +2086,10 @@ function renderExpenseExamples() {
 
     }
 
+
+
 }
+
 
 function useExpenseExample(value) {
 
@@ -1948,6 +2119,7 @@ function useExpenseExample(value) {
 
 }
 
+
 function clearExpenseDescription() {
 
     const input = $("expense-description");
@@ -1965,6 +2137,7 @@ function clearExpenseDescription() {
     input.focus();
 
 }
+
 
 /* Accept "200 таксі" as well as the ordinary two-field flow. */
 
@@ -2012,6 +2185,7 @@ function onExpenseDescriptionInput() {
 
 }
 
+
 function toggleExpenseCategoryPicker(force) {
 
     const picker = $("expense-category-picker");
@@ -2040,6 +2214,7 @@ function toggleExpenseCategoryPicker(force) {
 
 }
 
+
 function renderExpenseCategoryPicker() {
 
     const main = $("expense-main-categories");
@@ -2047,6 +2222,7 @@ function renderExpenseCategoryPicker() {
     const sub = $("expense-subcategory-chips");
 
     if (!main || !sub) return;
+
 
     const selected = parseCategoryValue($("expense-category-select")?.value);
 
@@ -2067,6 +2243,7 @@ function renderExpenseCategoryPicker() {
         return button;
 
     }));
+
 
     const subs = categories[expensePickerCategory]?.subcategories || {};
 
@@ -2100,6 +2277,7 @@ function renderExpenseCategoryPicker() {
 
 }
 
+
 function chooseExpenseMainCategory(category) {
 
     if (!categories[category]) return;
@@ -2118,6 +2296,7 @@ function chooseExpenseMainCategory(category) {
 
 }
 
+
 function chooseExpenseSubcategory(subcategory) {
 
     if (categories[expensePickerCategory]?.subcategories[subcategory] === undefined) return;
@@ -2129,6 +2308,7 @@ function chooseExpenseSubcategory(subcategory) {
     predictExpense();
 
 }
+
 
 function resetExpenseCategory() {
 
@@ -2146,6 +2326,7 @@ function resetExpenseCategory() {
 
 }
 
+
 function predictExpense() {
 
     const description = ($("expense-description")?.value || "").trim();
@@ -2159,6 +2340,7 @@ function predictExpense() {
     const hint = $("expense-prediction-saving");
 
     if (!prediction || !resultEl || !title || !hint) return;
+
 
     const manual = parseCategoryValue($("expense-category-select")?.value);
 
@@ -2198,11 +2380,13 @@ function predictExpense() {
 
 }
 
+
 /* =========================================================
 
    PAGE NAVIGATION
 
    ========================================================= */
+
 
 function showPage(page) {
 
@@ -2212,7 +2396,9 @@ function showPage(page) {
 
     });
 
+
     const target = $(`page-${page}`);
+
 
     if (target) {
 
@@ -2220,9 +2406,11 @@ function showPage(page) {
 
     }
 
+
     document.querySelectorAll(".nav-item").forEach(item => {
 
         item.classList.remove("active");
+
 
         if (item.dataset.page === page) {
 
@@ -2232,6 +2420,7 @@ function showPage(page) {
 
     });
 
+
     window.scrollTo({
 
         top: 0,
@@ -2239,6 +2428,7 @@ function showPage(page) {
         behavior: "smooth"
 
     });
+
 
     if (page === "settings") {
 
@@ -2248,11 +2438,13 @@ function showPage(page) {
 
     }
 
+
     if (page === "home") {
 
         renderHome();
 
     }
+
 
     if (page === "transactions") {
 
@@ -2260,17 +2452,13 @@ function showPage(page) {
 
     }
 
-    if (page === "analytics") {
-
-        renderAnalytics();
-
-    }
 
     if (page === "installments") {
 
         renderInstallments();
 
     }
+
 
     if (page === "budget") {
 
@@ -2282,17 +2470,21 @@ function showPage(page) {
 
 }
 
+
+
 /* =========================================================
 
    HOME
 
    ========================================================= */
 
+
 function getMonthExpenses(date = new Date()) {
 
     return getExpensesForMonth(date.getFullYear(), date.getMonth());
 
 }
+
 
 function getMonthIncome(date = new Date()) {
 
@@ -2304,13 +2496,16 @@ function getMonthIncome(date = new Date()) {
 
 }
 
+
 function applyBudgetProgress(element, percent) {
 
     if (!element) return;
 
+
     element.style.width = `${Math.min(percent, 100)}%`;
 
     element.classList.remove("warning", "danger");
+
 
     if (percent >= 100) {
 
@@ -2324,6 +2519,7 @@ function applyBudgetProgress(element, percent) {
 
 }
 
+
 function renderHome() {
 
     const now = new Date();
@@ -2334,11 +2530,13 @@ function renderHome() {
 
     const balance = monthIncome - monthExpenses;
 
+
     if ($("header-name")) {
 
         $("header-name").textContent = userName;
 
     }
+
 
     if ($("balance-value")) {
 
@@ -2346,11 +2544,13 @@ function renderHome() {
 
     }
 
+
     if ($("home-income")) {
 
         $("home-income").textContent = formatMoney(monthIncome);
 
     }
+
 
     if ($("home-expenses")) {
 
@@ -2358,6 +2558,8 @@ function renderHome() {
 
     }
 
+
+    renderAnalytics();
     renderHomeBudget();
 
     renderRecentTransactions();
@@ -2366,11 +2568,13 @@ function renderHome() {
 
 }
 
+
 /* =========================================================
 
    HOME BUDGET (поточний місяць)
 
    ========================================================= */
+
 
 function renderHomeBudget() {
 
@@ -2378,11 +2582,13 @@ function renderHomeBudget() {
 
     const percent = budget > 0 ? (spent / budget) * 100 : 0;
 
+
     if ($("home-budget")) {
 
         $("home-budget").textContent = formatMoney(budget);
 
     }
+
 
     if ($("home-budget-percent")) {
 
@@ -2398,13 +2604,16 @@ function renderHomeBudget() {
 
     }
 
+
     applyBudgetProgress($("home-budget-progress"), percent);
+
 
     if ($("home-budget-spent")) {
 
         $("home-budget-spent").textContent = formatMoney(spent);
 
     }
+
 
     if ($("home-budget-left")) {
 
@@ -2416,17 +2625,21 @@ function renderHomeBudget() {
 
 }
 
+
 /* =========================================================
 
    RECENT TRANSACTIONS
 
    ========================================================= */
 
+
 function renderRecentTransactions() {
 
     const container = $("home-transactions");
 
+
     if (!container) return;
+
 
     const list = [...transactions]
 
@@ -2441,6 +2654,7 @@ function renderRecentTransactions() {
         )
 
         .slice(0, 5);
+
 
     if (!list.length) {
 
@@ -2470,6 +2684,7 @@ function renderRecentTransactions() {
 
     }
 
+
     container.innerHTML = list
 
         .map(transactionHTML)
@@ -2478,15 +2693,19 @@ function renderRecentTransactions() {
 
 }
 
+
+
 /* =========================================================
 
    TRANSACTION HTML
 
    ========================================================= */
 
+
 function transactionHTML(transaction) {
 
     const isIncome = transaction.type === "income";
+
 
     const icon = isIncome
 
@@ -2500,13 +2719,16 @@ function transactionHTML(transaction) {
 
         );
 
+
     const categoryText = isIncome
 
         ? "Дохід"
 
         : `${transaction.category || "Інше"} → ${transaction.subcategory || ""}`;
 
+
     const amount = Number(transaction.amount || 0);
+
 
     return `
 
@@ -2524,6 +2746,7 @@ function transactionHTML(transaction) {
 
             </div>
 
+
             <div class="transaction-info">
 
                 <div class="transaction-title">
@@ -2538,11 +2761,13 @@ function transactionHTML(transaction) {
 
                 </div>
 
+
                 <div class="transaction-category">
 
                     ${escapeHTML(categoryText)}
 
                 </div>
+
 
                 <div class="transaction-date">
 
@@ -2551,6 +2776,7 @@ function transactionHTML(transaction) {
                 </div>
 
             </div>
+
 
             <div class="transaction-amount ${isIncome ? "income" : "expense"}">
 
@@ -2564,11 +2790,14 @@ function transactionHTML(transaction) {
 
 }
 
+
+
 /* =========================================================
 
    ESCAPE HTML
 
    ========================================================= */
+
 
 function escapeHTML(value) {
 
@@ -2586,15 +2815,19 @@ function escapeHTML(value) {
 
 }
 
+
+
 /* =========================================================
 
    EXPENSE MODAL
 
    ========================================================= */
 
+
 function buildDateFromInput(value) {
 
     const now = new Date();
+
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) {
 
@@ -2602,13 +2835,16 @@ function buildDateFromInput(value) {
 
     }
 
+
     if (value === toDateInputValue(now)) {
 
         return now.toISOString();
 
     }
 
+
     const [year, month, day] = value.split("-").map(Number);
+
 
     return new Date(
 
@@ -2628,9 +2864,22 @@ function buildDateFromInput(value) {
 
 }
 
+
+function openAddOperationModal() {
+    openModal("add-operation-modal");
+}
+
+function chooseOperationType(type) {
+    if (type === "expense") openExpenseModal();
+    else if (type === "income") openIncomeModal();
+    else return;
+    closeModal("add-operation-modal");
+}
+
 function openExpenseModal() {
 
     editingTransactionId = null;
+
 
     if ($("expense-amount")) {
 
@@ -2638,11 +2887,13 @@ function openExpenseModal() {
 
     }
 
+
     if ($("expense-description")) {
 
         $("expense-description").value = "";
 
     }
+
 
     if ($("expense-prediction")) {
 
@@ -2650,11 +2901,13 @@ function openExpenseModal() {
 
     }
 
+
     if ($("expense-installment")) {
 
         $("expense-installment").checked = false;
 
     }
+
 
     if ($("installment-term")) {
 
@@ -2662,7 +2915,9 @@ function openExpenseModal() {
 
     }
 
+
     selectedInstallmentBank = "";
+
 
     document.querySelectorAll(".bank-option").forEach(item => {
 
@@ -2670,11 +2925,13 @@ function openExpenseModal() {
 
     });
 
+
     if ($("expense-category-select")) {
 
         $("expense-category-select").value = "";
 
     }
+
 
     if ($("expense-category-picker")) $("expense-category-picker").hidden = true;
 
@@ -2702,6 +2959,7 @@ function openExpenseModal() {
 
 }
 
+
 function rememberExpenseCategory(description) {
 
     if (!$("expense-remember-rule")?.checked) return;
@@ -2718,17 +2976,20 @@ function rememberExpenseCategory(description) {
 
 }
 
+
 /* =========================================================
 
    SAVE EXPENSE
 
    ========================================================= */
 
+
 function saveExpense() {
 
     const amount = parseAmount($("expense-amount")?.value);
 
     const description = ($("expense-description")?.value || "").trim();
+
 
     if (amount <= 0) {
 
@@ -2738,6 +2999,7 @@ function saveExpense() {
 
     }
 
+
     if (!description) {
 
         showToast("⚠️", "Опиши, на що витратив гроші");
@@ -2746,13 +3008,16 @@ function saveExpense() {
 
     }
 
+
     const auto = detectCategoryOrDefault(description);
 
     const manual = parseCategoryValue($("expense-category-select")?.value);
 
     const detected = manual || auto;
 
+
     const isInstallment = $("expense-installment")?.checked || false;
+
 
     if (isInstallment) {
 
@@ -2762,7 +3027,9 @@ function saveExpense() {
 
     }
 
+
     rememberExpenseCategory(description);
+
 
     transactions.push({
 
@@ -2784,21 +3051,25 @@ function saveExpense() {
 
     });
 
+
     saveData();
 
     closeModal("expense-modal");
 
     renderAll();
 
+
     showToast("✓", `${detected.category} → ${detected.subcategory}`);
 
 }
+
 
 /* =========================================================
 
    INCOME
 
    ========================================================= */
+
 
 function openIncomeModal() {
 
@@ -2808,11 +3079,13 @@ function openIncomeModal() {
 
     }
 
+
     if ($("income-description")) {
 
         $("income-description").value = "";
 
     }
+
 
     if ($("income-date")) {
 
@@ -2820,9 +3093,12 @@ function openIncomeModal() {
 
     }
 
+
     openModal("income-modal");
 
 }
+
+
 
 function saveIncome() {
 
@@ -2832,6 +3108,7 @@ function saveIncome() {
 
         ($("income-description")?.value || "").trim() || "Дохід";
 
+
     if (amount <= 0) {
 
         showToast("⚠️", "Введи суму доходу");
@@ -2839,6 +3116,7 @@ function saveIncome() {
         return;
 
     }
+
 
     transactions.push({
 
@@ -2856,15 +3134,18 @@ function saveIncome() {
 
     });
 
+
     saveData();
 
     closeModal("income-modal");
 
     renderAll();
 
+
     showToast("💰", `Додано ${formatMoney(amount)}`);
 
 }
+
 
 /* =========================================================
 
@@ -2872,13 +3153,16 @@ function saveIncome() {
 
    ========================================================= */
 
+
 function toggleInstallmentFields() {
 
     const checkbox = $("expense-installment");
 
     const fields = $("installment-fields");
 
+
     if (!checkbox || !fields) return;
+
 
     if (checkbox.checked) {
 
@@ -2894,15 +3178,19 @@ function toggleInstallmentFields() {
 
 }
 
+
+
 /* =========================================================
 
    SELECT BANK
 
    ========================================================= */
 
+
 function selectInstallmentBank(bank) {
 
     selectedInstallmentBank = bank;
+
 
     document.querySelectorAll(".bank-option").forEach(option => {
 
@@ -2910,11 +3198,13 @@ function selectInstallmentBank(bank) {
 
     });
 
+
     const selected = document.querySelector(
 
         `.bank-option[data-bank="${bank}"]`
 
     );
+
 
     if (selected) {
 
@@ -2922,9 +3212,12 @@ function selectInstallmentBank(bank) {
 
     }
 
+
     updateInstallmentPreview();
 
 }
+
+
 
 /* =========================================================
 
@@ -2932,11 +3225,13 @@ function selectInstallmentBank(bank) {
 
    ========================================================= */
 
+
 function updateInstallmentPreview() {
 
     const amount = parseAmount($("expense-amount")?.value);
 
     const term = Number($("installment-term")?.value || 0);
+
 
     if ($("installment-monthly-payment")) {
 
@@ -2945,6 +3240,7 @@ function updateInstallmentPreview() {
             term >= 2 ? formatMoney(amount / term) : "—";
 
     }
+
 
     if ($("installment-preview")) {
 
@@ -2956,11 +3252,13 @@ function updateInstallmentPreview() {
 
 }
 
+
 /* =========================================================
 
    SAVE INSTALLMENT
 
    ========================================================= */
+
 
 function saveInstallmentPurchase(
 
@@ -2978,6 +3276,7 @@ function saveInstallmentPurchase(
 
     );
 
+
     if (!selectedInstallmentBank) {
 
         showToast(
@@ -2988,9 +3287,11 @@ function saveInstallmentPurchase(
 
         );
 
+
         return;
 
     }
+
 
     if (term < 2 || term > 24) {
 
@@ -3002,9 +3303,11 @@ function saveInstallmentPurchase(
 
         );
 
+
         return;
 
     }
+
 
     const monthlyPayment =
 
@@ -3014,41 +3317,55 @@ function saveInstallmentPurchase(
 
         ) / 100;
 
+
     const installment = {
 
         id: generateId(),
+
 
         amount,
 
         description,
 
+
         category: detected.category,
 
         subcategory: detected.subcategory,
 
+
         bank: selectedInstallmentBank,
+
 
         term,
 
         monthlyPayment,
 
+
         paidMonths: 0,
 
+
         startDate: new Date().toISOString(),
+
 
         payments: []
 
     };
 
+
     rememberExpenseCategory(description);
+
 
     installments.push(installment);
 
+
     saveData();
+
 
     closeModal("expense-modal");
 
+
     renderAll();
+
 
     showToast(
 
@@ -3060,17 +3377,22 @@ function saveInstallmentPurchase(
 
 }
 
+
+
 /* =========================================================
 
    INSTALLMENT PAGE
 
    ========================================================= */
 
+
 function renderInstallments() {
 
     const container = $("installments-list");
 
+
     if (!container) return;
+
 
     if ($("installments-count")) {
 
@@ -3080,7 +3402,9 @@ function renderInstallments() {
 
     }
 
+
     renderBankCards();
+
 
     if (!installments.length) {
 
@@ -3090,11 +3414,13 @@ function renderInstallments() {
 
                 <div class="empty-icon">💳</div>
 
+
                 <div class="empty-title">
 
                     Немає покупок в ОЧ
 
                 </div>
+
 
                 <div class="empty-description">
 
@@ -3108,9 +3434,11 @@ function renderInstallments() {
 
         `;
 
+
         return;
 
     }
+
 
     container.innerHTML = installments
 
@@ -3124,17 +3452,22 @@ function renderInstallments() {
 
 }
 
+
+
 /* =========================================================
 
    BANK CARDS
 
    ========================================================= */
 
+
 function renderBankCards() {
 
     const container = $("installment-banks");
 
+
     if (!container) return;
+
 
     const banks = [
 
@@ -3170,6 +3503,7 @@ function renderBankCards() {
 
     ];
 
+
     container.innerHTML = banks.map(bank => `
 
         <button
@@ -3186,6 +3520,7 @@ function renderBankCards() {
 
             </div>
 
+
             <div class="bank-name">
 
                 ${bank.name}
@@ -3198,11 +3533,14 @@ function renderBankCards() {
 
 }
 
+
+
 /* =========================================================
 
    BANK FILTER
 
    ========================================================= */
+
 
 function openInstallmentBank(bank) {
 
@@ -3212,9 +3550,12 @@ function openInstallmentBank(bank) {
 
     );
 
+
     const container = $("installments-list");
 
+
     if (!container) return;
+
 
     if (!filtered.length) {
 
@@ -3224,17 +3565,20 @@ function openInstallmentBank(bank) {
 
                 <div class="empty-icon">💳</div>
 
+
                 <div class="empty-title">
 
                     Немає покупок
 
                 </div>
 
+
                 <div class="empty-description">
 
                     Для цього банку ще немає активних ОЧ
 
                 </div>
+
 
                 <button
 
@@ -3254,9 +3598,11 @@ function openInstallmentBank(bank) {
 
         `;
 
+
         return;
 
     }
+
 
     container.innerHTML = filtered
 
@@ -3270,17 +3616,21 @@ function openInstallmentBank(bank) {
 
 }
 
+
+
 /* =========================================================
 
    INSTALLMENT HTML
 
    ========================================================= */
 
+
 function installmentHTML(item) {
 
     const paid = Number(item.paidMonths || 0);
 
     const total = Number(item.term || 1);
+
 
     const percent = Math.min(
 
@@ -3290,9 +3640,11 @@ function installmentHTML(item) {
 
     );
 
+
     const remaining =
 
         Math.max(total - paid, 0);
+
 
     const bankName = {
 
@@ -3304,13 +3656,17 @@ function installmentHTML(item) {
 
     }[item.bank] || item.bank;
 
+
     const canPay = paid < total;
+
 
     return `
 
         <div class="installment-card">
 
+
             <div class="installment-top">
+
 
                 <div class="installment-icon">
 
@@ -3324,13 +3680,16 @@ function installmentHTML(item) {
 
                 </div>
 
+
                 <div class="installment-info">
+
 
                     <div class="installment-title">
 
                         ${escapeHTML(item.description)}
 
                     </div>
+
 
                     <div class="installment-bank">
 
@@ -3342,9 +3701,12 @@ function installmentHTML(item) {
 
                     </div>
 
+
                 </div>
 
+
                 <div class="installment-price">
+
 
                     <div class="installment-monthly">
 
@@ -3352,25 +3714,32 @@ function installmentHTML(item) {
 
                     </div>
 
+
                     <div class="installment-total">
 
                         / місяць
 
                     </div>
 
+
                 </div>
+
 
             </div>
 
+
             <div class="installment-progress">
 
+
                 <div class="installment-progress-top">
+
 
                     <span>
 
                         ${paid} з ${total} платежів
 
                     </span>
+
 
                     <span>
 
@@ -3390,9 +3759,12 @@ function installmentHTML(item) {
 
                     </span>
 
+
                 </div>
 
+
                 <div class="installment-progress-bar">
+
 
                     <div
 
@@ -3402,11 +3774,15 @@ function installmentHTML(item) {
 
                     ></div>
 
+
                 </div>
+
 
             </div>
 
+
             <div class="installment-actions">
+
 
                 ${
 
@@ -3446,6 +3822,7 @@ function installmentHTML(item) {
 
                 }
 
+
                 <button
 
                     class="secondary-button"
@@ -3458,7 +3835,9 @@ function installmentHTML(item) {
 
                 </button>
 
+
             </div>
+
 
         </div>
 
@@ -3466,11 +3845,14 @@ function installmentHTML(item) {
 
 }
 
+
+
 /* =========================================================
 
    PAY INSTALLMENT
 
    ========================================================= */
+
 
 function payInstallment(id) {
 
@@ -3480,7 +3862,9 @@ function payInstallment(id) {
 
     );
 
+
     if (!installment) return;
+
 
     if (
 
@@ -3498,13 +3882,17 @@ function payInstallment(id) {
 
         );
 
+
         return;
 
     }
 
+
     const now = new Date();
 
+
     const monthKey = getMonthKey(now);
+
 
     const alreadyPaidThisMonth =
 
@@ -3516,6 +3904,7 @@ function payInstallment(id) {
 
         );
 
+
     if (alreadyPaidThisMonth) {
 
         showToast(
@@ -3526,19 +3915,23 @@ function payInstallment(id) {
 
         );
 
+
         return;
 
     }
 
+
     const paymentNumber =
 
         Number(installment.paidMonths || 0) + 1;
+
 
     if (!installment.payments) {
 
         installment.payments = [];
 
     }
+
 
     installment.payments.push({
 
@@ -3554,7 +3947,9 @@ function payInstallment(id) {
 
     });
 
+
     installment.paidMonths = paymentNumber;
+
 
     /*
 
@@ -3568,39 +3963,52 @@ function payInstallment(id) {
 
     */
 
+
     transactions.push({
 
         id: generateId(),
 
+
         type: "expense",
 
+
         amount: installment.monthlyPayment,
+
 
         description:
 
             `${installment.description} — платіж ${paymentNumber}/${installment.term}`,
 
+
         category: installment.category,
 
         subcategory: installment.subcategory,
 
+
         installmentId: installment.id,
 
+
         installmentPayment: true,
+
 
         installmentPaymentNumber:
 
             paymentNumber,
 
+
         date: now.toISOString(),
+
 
         createdAt: now.toISOString()
 
     });
 
+
     saveData();
 
+
     renderAll();
+
 
     showToast(
 
@@ -3612,11 +4020,14 @@ function payInstallment(id) {
 
 }
 
+
+
 /* =========================================================
 
    INSTALLMENT DETAILS
 
    ========================================================= */
+
 
 function showInstallmentInfo(id) {
 
@@ -3626,9 +4037,12 @@ function showInstallmentInfo(id) {
 
     );
 
+
     if (!item) return;
 
+
     const paid = Number(item.paidMonths || 0);
+
 
     const remaining =
 
@@ -3639,6 +4053,7 @@ function showInstallmentInfo(id) {
             0
 
         );
+
 
     const remainingAmount =
 
@@ -3652,6 +4067,7 @@ function showInstallmentInfo(id) {
 
         );
 
+
     const bankName = {
 
         privat: "ПриватБанк",
@@ -3662,11 +4078,13 @@ function showInstallmentInfo(id) {
 
     }[item.bank] || item.bank;
 
+
     if ($("installment-info-content")) {
 
         $("installment-info-content").innerHTML = `
 
             <div class="transaction-card">
+
 
                 <div class="transaction-icon">
 
@@ -3680,13 +4098,16 @@ function showInstallmentInfo(id) {
 
                 </div>
 
+
                 <div class="transaction-info">
+
 
                     <div class="transaction-title">
 
                         ${escapeHTML(item.description)}
 
                     </div>
+
 
                     <div class="transaction-category">
 
@@ -3698,11 +4119,15 @@ function showInstallmentInfo(id) {
 
                     </div>
 
+
                 </div>
+
 
             </div>
 
+
             <div class="divider"></div>
+
 
             <p>
 
@@ -3712,6 +4137,7 @@ function showInstallmentInfo(id) {
 
             </p>
 
+
             <p style="margin-top:8px;">
 
                 <strong>Повна сума:</strong>
@@ -3719,6 +4145,7 @@ function showInstallmentInfo(id) {
                 ${formatMoney(item.amount)}
 
             </p>
+
 
             <p style="margin-top:8px;">
 
@@ -3728,6 +4155,7 @@ function showInstallmentInfo(id) {
 
             </p>
 
+
             <p style="margin-top:8px;">
 
                 <strong>Термін:</strong>
@@ -3735,6 +4163,7 @@ function showInstallmentInfo(id) {
                 ${item.term} місяців
 
             </p>
+
 
             <p style="margin-top:8px;">
 
@@ -3744,6 +4173,7 @@ function showInstallmentInfo(id) {
 
             </p>
 
+
             <p style="margin-top:8px;">
 
                 <strong>Залишилось:</strong>
@@ -3751,6 +4181,7 @@ function showInstallmentInfo(id) {
                 ${remaining} платежів
 
             </p>
+
 
             <p style="margin-top:8px;">
 
@@ -3764,9 +4195,12 @@ function showInstallmentInfo(id) {
 
     }
 
+
     openModal("installment-info-modal");
 
 }
+
+
 
 /* =========================================================
 
@@ -3774,17 +4208,21 @@ function showInstallmentInfo(id) {
 
    ========================================================= */
 
+
 function renderTransactions() {
 
     const container = $("transactions-list");
 
+
     if (!container) return;
+
 
     let list = transactions.filter(
 
         item => !item.deleted
 
     );
+
 
     const search =
 
@@ -3793,6 +4231,7 @@ function renderTransactions() {
             .toLowerCase()
 
             .trim() || "";
+
 
     if (search) {
 
@@ -3808,6 +4247,7 @@ function renderTransactions() {
 
     }
 
+
     if (currentTransactionType !== "all") {
 
         list = list.filter(
@@ -3819,6 +4259,7 @@ function renderTransactions() {
         );
 
     }
+
 
     if (currentCategoryFilter !== "all") {
 
@@ -3832,6 +4273,7 @@ function renderTransactions() {
 
     }
 
+
     list.sort(
 
         (a, b) =>
@@ -3840,11 +4282,13 @@ function renderTransactions() {
 
     );
 
+
     const expenses = list.filter(
 
         item => item.type === "expense"
 
     );
+
 
     const total = expenses.reduce(
 
@@ -3856,6 +4300,7 @@ function renderTransactions() {
 
     );
 
+
     if ($("operations-count")) {
 
         $("operations-count").textContent =
@@ -3863,6 +4308,7 @@ function renderTransactions() {
             `${list.length} операцій`;
 
     }
+
 
     if ($("operations-total")) {
 
@@ -3872,6 +4318,7 @@ function renderTransactions() {
 
     }
 
+
     if (!list.length) {
 
         container.innerHTML = `
@@ -3880,11 +4327,13 @@ function renderTransactions() {
 
                 <div class="empty-icon">🔎</div>
 
+
                 <div class="empty-title">
 
                     Нічого не знайдено
 
                 </div>
+
 
                 <div class="empty-description">
 
@@ -3896,9 +4345,11 @@ function renderTransactions() {
 
         `;
 
+
         return;
 
     }
+
 
     container.innerHTML =
 
@@ -3906,15 +4357,19 @@ function renderTransactions() {
 
 }
 
+
+
 /* =========================================================
 
    TRANSACTION FILTERS
 
    ========================================================= */
 
+
 function setTransactionTypeFilter(type) {
 
     currentTransactionType = type;
+
 
     document
 
@@ -3932,13 +4387,16 @@ function setTransactionTypeFilter(type) {
 
         });
 
+
     renderTransactions();
 
 }
 
+
 function setCategoryFilter(category) {
 
     currentCategoryFilter = category;
+
 
     document
 
@@ -3956,9 +4414,11 @@ function setCategoryFilter(category) {
 
         });
 
+
     renderTransactions();
 
 }
+
 
 function applyTransactionFilters() {
 
@@ -3966,11 +4426,14 @@ function applyTransactionFilters() {
 
 }
 
+
+
 /* =========================================================
 
    TRANSACTION DETAILS
 
    ========================================================= */
+
 
 function openTransactionDetails(id) {
 
@@ -3980,11 +4443,14 @@ function openTransactionDetails(id) {
 
     );
 
+
     if (!transaction) return;
+
 
     const isIncome =
 
         transaction.type === "income";
+
 
     const category = isIncome
 
@@ -3992,11 +4458,13 @@ function openTransactionDetails(id) {
 
         : `${transaction.category || "Інше"} → ${transaction.subcategory || ""}`;
 
+
     if ($("transaction-details")) {
 
         $("transaction-details").innerHTML = `
 
             <div class="transaction-card">
+
 
                 <div class="transaction-icon">
 
@@ -4018,7 +4486,9 @@ function openTransactionDetails(id) {
 
                 </div>
 
+
                 <div class="transaction-info">
+
 
                     <div class="transaction-title">
 
@@ -4032,11 +4502,13 @@ function openTransactionDetails(id) {
 
                     </div>
 
+
                     <div class="transaction-category">
 
                         ${escapeHTML(category)}
 
                     </div>
+
 
                     <div class="transaction-date">
 
@@ -4044,7 +4516,9 @@ function openTransactionDetails(id) {
 
                     </div>
 
+
                 </div>
+
 
                 <div
 
@@ -4072,7 +4546,9 @@ function openTransactionDetails(id) {
 
                 </div>
 
+
             </div>
+
 
             ${
 
@@ -4087,6 +4563,7 @@ function openTransactionDetails(id) {
                                 ОПЛАТА ЧАСТИНАМИ
 
                             </div>
+
 
                             <div class="prediction-result">
 
@@ -4103,6 +4580,7 @@ function openTransactionDetails(id) {
                     : ""
 
             }
+
 
             <div style="margin-top:18px;">
 
@@ -4140,9 +4618,12 @@ function openTransactionDetails(id) {
 
     }
 
+
     openModal("details-modal");
 
 }
+
+
 
 /* =========================================================
 
@@ -4150,15 +4631,18 @@ function openTransactionDetails(id) {
 
    ========================================================= */
 
+
 /* =========================================================
 
    EDIT TRANSACTION (сума, опис, дата)
 
    ========================================================= */
 
+
 function toDateInputValue(value) {
 
     const date = parseDate(value);
+
 
     return `${date.getFullYear()}-${String(
 
@@ -4168,13 +4652,17 @@ function toDateInputValue(value) {
 
 }
 
+
 function openEditTransaction(id) {
 
     const transaction = transactions.find(item => item.id === id);
 
+
     if (!transaction) return;
 
+
     editingTransactionId = id;
+
 
     if ($("edit-title")) {
 
@@ -4188,15 +4676,18 @@ function openEditTransaction(id) {
 
     }
 
+
     $("edit-amount").value = String(transaction.amount).replace(".", ",");
 
     $("edit-description").value = transaction.description || "";
 
     $("edit-date").value = toDateInputValue(transaction.date);
 
+
     const categoryGroup = $("edit-category-group");
 
     const categorySelect = $("edit-category-select");
+
 
     if (categoryGroup && categorySelect) {
 
@@ -4204,7 +4695,9 @@ function openEditTransaction(id) {
 
             transaction.type === "expense" && !transaction.installmentPayment;
 
+
         categoryGroup.style.display = isExpense ? "" : "none";
+
 
         if (isExpense) {
 
@@ -4220,6 +4713,7 @@ function openEditTransaction(id) {
 
                 ] !== undefined;
 
+
             categorySelect.innerHTML =
 
                 (known
@@ -4232,17 +4726,20 @@ function openEditTransaction(id) {
 
                       )}</option>`) + categoryOptionsHTML(false);
 
+
             categorySelect.value = current;
 
         }
 
     }
 
+
     closeModal("details-modal");
 
     openModal("edit-modal");
 
 }
+
 
 function saveEditedTransaction() {
 
@@ -4252,13 +4749,16 @@ function saveEditedTransaction() {
 
     );
 
+
     if (!transaction) return;
+
 
     const amount = parseAmount($("edit-amount")?.value);
 
     const description = ($("edit-description")?.value || "").trim();
 
     const dateValue = $("edit-date")?.value || "";
+
 
     if (amount <= 0) {
 
@@ -4268,6 +4768,7 @@ function saveEditedTransaction() {
 
     }
 
+
     if (!description) {
 
         showToast("⚠️", "Введи опис");
@@ -4275,6 +4776,7 @@ function saveEditedTransaction() {
         return;
 
     }
+
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
 
@@ -4284,7 +4786,9 @@ function saveEditedTransaction() {
 
     }
 
+
     transaction.amount = amount;
+
 
     /* Категорія: ручний вибір має пріоритет (і запам'ятовується),
 
@@ -4301,6 +4805,7 @@ function saveEditedTransaction() {
         const chosen = parseCategoryValue($("edit-category-select")?.value);
 
         const originalKey = `${transaction.category}|${transaction.subcategory}`;
+
 
         if (
 
@@ -4328,7 +4833,9 @@ function saveEditedTransaction() {
 
     }
 
+
     transaction.description = description;
+
 
     /* Дату міняємо лише якщо вона справді змінилась; час доби зберігаємо */
 
@@ -4337,6 +4844,7 @@ function saveEditedTransaction() {
         const [year, month, day] = dateValue.split("-").map(Number);
 
         const old = parseDate(transaction.date);
+
 
         transaction.date = new Date(
 
@@ -4356,7 +4864,9 @@ function saveEditedTransaction() {
 
     }
 
+
     transaction.updatedAt = new Date().toISOString();
+
 
     saveData();
 
@@ -4366,21 +4876,27 @@ function saveEditedTransaction() {
 
     renderAll();
 
+
     showToast("✓", "Зміни збережено");
 
 }
+
+
 
 function deleteTransaction(id) {
 
     const index = transactions.findIndex(item => item.id === id);
 
+
     if (index === -1) return;
+
 
     const transaction = transactions[index];
 
     let removedPayment = null;
 
     let installmentId = null;
+
 
     /* Платіж за розстрочкою — відкочуємо його в самій розстрочці */
 
@@ -4391,6 +4907,7 @@ function deleteTransaction(id) {
             item => item.id === transaction.installmentId
 
         );
+
 
         if (installment) {
 
@@ -4408,6 +4925,7 @@ function deleteTransaction(id) {
 
                 ) || null;
 
+
             installment.payments = (installment.payments || []).filter(
 
                 payment =>
@@ -4424,13 +4942,16 @@ function deleteTransaction(id) {
 
     }
 
+
     transactions.splice(index, 1);
+
 
     saveData();
 
     closeModal("details-modal");
 
     renderAll();
+
 
     showToast("🗑️", "Операцію видалено", {
 
@@ -4442,6 +4963,7 @@ function deleteTransaction(id) {
 
             transactions.push(transaction);
 
+
             if (removedPayment && installmentId) {
 
                 const installment = installments.find(
@@ -4449,6 +4971,7 @@ function deleteTransaction(id) {
                     item => item.id === installmentId
 
                 );
+
 
                 if (installment) {
 
@@ -4466,6 +4989,7 @@ function deleteTransaction(id) {
 
             }
 
+
             saveData();
 
             renderAll();
@@ -4478,252 +5002,160 @@ function deleteTransaction(id) {
 
 }
 
+
 /* =========================================================
 
    ANALYTICS
 
    ========================================================= */
 
+
+function monthStartingAt(date, offset = 0) {
+    return new Date(date.getFullYear(), date.getMonth() + offset, 1);
+}
+
+function formatAnalyticsMonth(date) {
+    return `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 function changeAnalyticsMonth(direction) {
-
-    /* Завжди 1-ше число, щоб 31-го не "перестрибувати" місяці */
-
-    analyticsDate = new Date(
-
-        analyticsDate.getFullYear(),
-
-        analyticsDate.getMonth() + direction,
-
-        1
-
-    );
-
+    analyticsDate = monthStartingAt(analyticsDate, direction);
     selectedAnalyticsCategory = null;
-
+    selectedAnalyticsDay = null;
     renderAnalytics();
-
 }
 
 function setAnalyticsMode(mode) {
-
     analyticsMode = mode;
-
-    if ($("analytics-mode-month")) {
-
-        $("analytics-mode-month")
-
-            .classList.toggle(
-
-                "active",
-
-                mode === "month"
-
-            );
-
-    }
-
-    if ($("analytics-mode-compare")) {
-
-        $("analytics-mode-compare")
-
-            .classList.toggle(
-
-                "active",
-
-                mode === "compare"
-
-            );
-
-    }
-
     renderAnalytics();
-
 }
-
-/* =========================================================
-
-   MONTH EXPENSES
-
-   ========================================================= */
 
 function getExpensesForMonth(year, month) {
-
-    return getExpenses().filter(
-
-        item =>
-
-            isSameMonth(
-
-                item.date,
-
-                year,
-
-                month
-
-            )
-
-    );
-
+    return getExpenses().filter(item => isSameMonth(item.date, year, month));
 }
 
-/* =========================================================
+function getAnalyticsMonth(date) {
+    const income = getMonthIncome(date);
+    const expenses = getMonthExpenses(date);
+    return {
+        income,
+        expenses,
+        incomeTotal: sumAmount(income),
+        expenseTotal: sumAmount(expenses)
+    };
+}
 
-   ANALYTICS RENDER
-
-   ========================================================= */
+function formatAnalyticsChange(value) {
+    const rounded = Math.round(value * 100) / 100 || 0;
+    return (rounded > 0 ? "+" : "") + formatMoney(rounded);
+}
 
 function renderAnalytics() {
+    const current = getAnalyticsMonth(analyticsDate);
+    $("analytics-month-title").textContent = formatAnalyticsMonth(analyticsDate);
+    $("analytics-income-total").textContent = formatMoney(current.incomeTotal);
+    $("analytics-expense-total").textContent = formatMoney(current.expenseTotal);
 
-    const year =
+    const net = Math.round((current.incomeTotal - current.expenseTotal) * 100) / 100 || 0;
+    const netElement = $("analytics-net-total");
+    netElement.textContent = formatMoney(net);
+    netElement.dataset.sign = net < 0 ? "negative" : net > 0 ? "positive" : "neutral";
 
-        analyticsDate.getFullYear();
+    renderSpendingTimeline(current.expenses);
 
-    const month =
+    const panels = {
+        expense: "monthly-analytics-content",
+        income: "income-analytics-content",
+        compare: "comparison-section"
+    };
+    Object.entries(panels).forEach(([mode, panelId]) => {
+        const active = mode === analyticsMode;
+        const button = $(`analytics-mode-${mode}`);
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+        $(panelId).hidden = !active;
+    });
 
-        analyticsDate.getMonth();
-
-    if ($("analytics-month-title")) {
-
-        $("analytics-month-title").textContent =
-
-            `${MONTHS[month]} ${year}`;
-
-    }
-
-    if (
-
-        analyticsMode === "compare"
-
-    ) {
-
+    if (analyticsMode === "expense") {
+        renderAnalyticsOperationStats(current.expenses, current.expenseTotal, {
+            average: "analytics-average",
+            biggest: "analytics-biggest",
+            count: "analytics-month-description"
+        });
+        renderAnalyticsCategories(current.expenses);
+        renderAnalyticsCategoryDetails(current.expenses);
+        renderAnalyticsInsights(current.expenses);
+        renderTopSubcategories(current.expenses);
+        renderSavingPotential(current.expenses);
+    } else if (analyticsMode === "income") {
+        renderAnalyticsOperationStats(current.income, current.incomeTotal, {
+            average: "analytics-income-average",
+            biggest: "analytics-income-biggest",
+            count: "analytics-income-count"
+        });
+        renderIncomeSources(current.income, current.incomeTotal);
+    } else {
         renderComparison();
+    }
+}
 
-        if ($("monthly-analytics-content")) {
+function renderAnalyticsOperationStats(items, total, ids) {
+    const largest = items.reduce((max, item) => Math.max(max, item.amount), 0);
+    $(ids.average).textContent = items.length ? formatMoney(total / items.length) : "—";
+    $(ids.biggest).textContent = items.length ? formatMoney(largest) : "—";
+    $(ids.count).textContent = String(items.length);
+}
 
-            $("monthly-analytics-content").style.display =
+const analyticsPercent = new Intl.NumberFormat("uk-UA", {
+    style: "percent",
+    maximumFractionDigits: 1
+});
 
-                "none";
-
-        }
-
-        if ($("comparison-section")) {
-
-            $("comparison-section").style.display =
-
-                "block";
-
-        }
-
+function renderIncomeSources(income, total) {
+    const container = $("analytics-income-sources");
+    if (!income.length) {
+        container.innerHTML = '<p class="analytics-empty">За цей місяць доходів ще немає.</p>';
         return;
-
     }
 
-    if ($("monthly-analytics-content")) {
+    const sources = new Map();
+    income.forEach(item => {
+        const name = String(item.description || "").trim().replace(/\s+/g, " ") || "Дохід";
+        const key = name.toLocaleLowerCase("uk");
+        if (!sources.has(key)) sources.set(key, { name, amount: 0, count: 0 });
+        const source = sources.get(key);
+        source.amount += item.amount;
+        source.count += 1;
+    });
 
-        $("monthly-analytics-content").style.display =
+    const rows = [...sources.values()]
+        .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, "uk"))
+        .map(source => {
+            const share = source.amount / total;
+            return `
+                <li class="analytics-source">
+                    <div class="analytics-source-head">
+                        <strong class="analytics-source-name">${escapeHTML(source.name)}</strong>
+                        <span class="analytics-source-amount">${formatMoney(source.amount)}</span>
+                    </div>
+                    <div class="analytics-source-track" aria-hidden="true">
+                        <div class="analytics-source-fill" style="width:${share * 100}%"></div>
+                    </div>
+                    <div class="analytics-source-meta">
+                        <span>${formatOperationCount(source.count)}</span>
+                        <span>${analyticsPercent.format(share)}</span>
+                    </div>
+                </li>
+            `;
+        }).join("");
+    container.innerHTML = `<ul class="analytics-source-list">${rows}</ul>`;
+}
 
-            "block";
+const operationPlural = new Intl.PluralRules("uk");
 
-    }
-
-    if ($("comparison-section")) {
-
-        $("comparison-section").style.display =
-
-            "none";
-
-    }
-
-    const expenses =
-
-        getExpensesForMonth(
-
-            year,
-
-            month
-
-        );
-
-    const total = expenses.reduce(
-
-        (sum, item) =>
-
-            sum + Number(item.amount || 0),
-
-        0
-
-    );
-
-    const average =
-
-        expenses.length
-
-            ? total / expenses.length
-
-            : 0;
-
-    const biggest =
-
-        expenses.length
-
-            ? Math.max(
-
-                ...expenses.map(
-
-                    item =>
-
-                        Number(item.amount || 0)
-
-                )
-
-            )
-
-            : 0;
-
-    if ($("analytics-total")) {
-
-        $("analytics-total").textContent =
-
-            formatMoney(total);
-
-    }
-
-    if ($("analytics-month-description")) {
-
-        $("analytics-month-description").textContent =
-
-            `${expenses.length} витрат за місяць`;
-
-    }
-
-    if ($("analytics-average")) {
-
-        $("analytics-average").textContent =
-
-            formatMoney(average);
-
-    }
-
-    if ($("analytics-biggest")) {
-
-        $("analytics-biggest").textContent =
-
-            formatMoney(biggest);
-
-    }
-
-    renderAnalyticsInsights(expenses);
-
-    renderAnalyticsCategories(expenses);
-
-    renderAnalyticsCategoryDetails(expenses);
-
-    renderDailyChart(expenses);
-
-    renderTopSubcategories(expenses);
-
-    renderSavingPotential(expenses);
-
+function formatOperationCount(count) {
+    const labels = { one: "операція", few: "операції", many: "операцій", other: "операції" };
+    return `${count} ${labels[operationPlural.select(count)]}`;
 }
 
 /* =========================================================
@@ -4732,11 +5164,14 @@ function renderAnalytics() {
 
    ========================================================= */
 
+
 function renderAnalyticsInsights(expenses) {
 
     const container = $("analytics-insights");
 
+
     if (!container) return;
+
 
     if (!expenses.length) {
 
@@ -4750,6 +5185,7 @@ function renderAnalyticsInsights(expenses) {
 
                 </div>
 
+
                 <div class="insight-text">
 
                     За цей місяць ще немає витрат.
@@ -4762,9 +5198,11 @@ function renderAnalyticsInsights(expenses) {
 
         `;
 
+
         return;
 
     }
+
 
     const total = expenses.reduce(
 
@@ -4776,7 +5214,9 @@ function renderAnalyticsInsights(expenses) {
 
     );
 
+
     const categoryTotals = {};
+
 
     expenses.forEach(item => {
 
@@ -4788,15 +5228,18 @@ function renderAnalyticsInsights(expenses) {
 
     });
 
+
     const sorted =
 
         Object.entries(categoryTotals)
 
             .sort((a, b) => b[1] - a[1]);
 
+
     const biggestCategory =
 
         sorted[0];
+
 
     const percent =
 
@@ -4810,15 +5253,18 @@ function renderAnalyticsInsights(expenses) {
 
             : 0;
 
+
     container.innerHTML = `
 
         <div class="insight-card">
+
 
             <div class="insight-icon">
 
                 🔎
 
             </div>
+
 
             <div class="insight-text">
 
@@ -4836,15 +5282,19 @@ function renderAnalyticsInsights(expenses) {
 
             </div>
 
+
         </div>
 
+
         <div class="insight-card">
+
 
             <div class="insight-icon">
 
                 💰
 
             </div>
+
 
             <div class="insight-text">
 
@@ -4864,11 +5314,14 @@ function renderAnalyticsInsights(expenses) {
 
             </div>
 
+
         </div>
 
     `;
 
 }
+
+
 
 /* =========================================================
 
@@ -4876,166 +5329,53 @@ function renderAnalyticsInsights(expenses) {
 
    ========================================================= */
 
+
 function renderAnalyticsCategories(expenses) {
-
-    const container =
-
-        $("analytics-categories");
-
-    if (!container) return;
-
-    const total = expenses.reduce(
-
-        (sum, item) =>
-
-            sum + Number(item.amount || 0),
-
-        0
-
-    );
-
-    const categoryTotals = {};
-
-    expenses.forEach(item => {
-
-        const category =
-
-            item.category || "Інше";
-
-        categoryTotals[category] =
-
-            (categoryTotals[category] || 0) +
-
-            Number(item.amount || 0);
-
-    });
-
-    const entries =
-
-        Object.entries(categoryTotals)
-
-            .sort((a, b) => b[1] - a[1]);
-
-    if (!entries.length) {
-
-        container.innerHTML = `
-
-            <div class="empty-state">
-
-                <div class="empty-icon">📊</div>
-
-                <div class="empty-title">
-
-                    Немає даних
-
-                </div>
-
-                <div class="empty-description">
-
-                    Тут з'явиться розподіл витрат
-
-                </div>
-
-            </div>
-
-        `;
-
+    const container = $("analytics-categories");
+    if (!expenses.length) {
+        container.innerHTML = '<p class="analytics-empty">За цей місяць витрат ще немає.</p>';
         return;
-
     }
 
-    container.innerHTML = entries.map(
+    const total = sumAmount(expenses);
+    const categoryTotals = new Map();
+    expenses.forEach(item => {
+        const category = item.category || "Інше";
+        if (!categoryTotals.has(category)) categoryTotals.set(category, { amount: 0, count: 0 });
+        const entry = categoryTotals.get(category);
+        entry.amount += item.amount;
+        entry.count += 1;
+    });
 
-        ([category, amount]) => {
-
-            const percent =
-
-                total > 0
-
-                    ? Math.round(
-
-                        (amount / total) * 100
-
-                    )
-
-                    : 0;
-
-            const icon =
-
-                categories[category]?.icon ||
-
-                "💰";
-
-            const count =
-
-                expenses.filter(
-
-                    item =>
-
-                        item.category === category
-
-                ).length;
-
-            return `
-
-                <div
-
-                    class="category-card"
-
-                    onclick="selectAnalyticsCategory('${escapeAttribute(category)}')"
-
-                >
-
-                    <div class="category-main">
-
-                        <div class="category-icon">
-
-                            ${icon}
-
-                        </div>
-
-                        <div class="category-info">
-
-                            <div class="category-name">
-
-                                ${escapeHTML(category)}
-
-                            </div>
-
-                            <div class="category-subtitle">
-
-                                ${count} операцій
-
-                            </div>
-
-                        </div>
-
-                        <div>
-
-                            <div class="category-amount">
-
-                                ${formatMoney(amount)}
-
-                            </div>
-
-                            <div class="category-percent">
-
-                                ${percent}%
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+    container.replaceChildren(...[...categoryTotals]
+        .sort((a, b) => b[1].amount - a[1].amount)
+        .map(([category, { amount, count }]) => {
+            const share = amount / total;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "category-card";
+            button.dataset.category = category;
+            button.setAttribute("aria-controls", "analytics-category-details");
+            button.setAttribute("aria-pressed", String(category === selectedAnalyticsCategory));
+            button.addEventListener("click", () => selectAnalyticsCategory(category));
+            button.innerHTML = `
+                <span class="category-main">
+                    <span class="category-icon" aria-hidden="true">${categories[category]?.icon || "💰"}</span>
+                    <span class="category-info">
+                        <span class="category-name">${escapeHTML(category)}</span>
+                        <span class="category-subtitle">${formatOperationCount(count)}</span>
+                    </span>
+                    <span>
+                        <span class="category-amount">${formatMoney(amount)}</span>
+                        <span class="category-percent">${analyticsPercent.format(share)}</span>
+                    </span>
+                </span>
+                <span class="category-share-track" aria-hidden="true">
+                    <span class="category-share-fill" style="width:${share * 100}%"></span>
+                </span>
             `;
-
-        }
-
-    ).join("");
-
+            return button;
+        }));
 }
 
 /* =========================================================
@@ -5044,82 +5384,26 @@ function renderAnalyticsCategories(expenses) {
 
    ========================================================= */
 
+
 function selectAnalyticsCategory(category) {
-
-    selectedAnalyticsCategory =
-
-        category;
-
-    const expenses =
-
-        getExpensesForMonth(
-
-            analyticsDate.getFullYear(),
-
-            analyticsDate.getMonth()
-
-        );
-
-    renderAnalyticsCategoryDetails(
-
-        expenses
-
-    );
-
-    const element =
-
-        $("analytics-category-details");
-
-    if (element) {
-
-        element.scrollIntoView({
-
-            behavior: "smooth",
-
-            block: "center"
-
+    selectedAnalyticsCategory = selectedAnalyticsCategory === category ? null : category;
+    $("analytics-categories").querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.category === selectedAnalyticsCategory));
+    });
+    renderAnalyticsCategoryDetails(getMonthExpenses(analyticsDate));
+    if (selectedAnalyticsCategory) {
+        $("analytics-category-details").scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "nearest"
         });
-
     }
-
 }
 
 function renderAnalyticsCategoryDetails(expenses) {
-
-    const container =
-
-        $("analytics-category-details");
-
-    if (!container) return;
-
+    const container = $("analytics-category-details");
     if (!selectedAnalyticsCategory) {
-
-        container.innerHTML = `
-
-            <div class="empty-state">
-
-                <div class="empty-icon">👆</div>
-
-                <div class="empty-title">
-
-                    Обери категорію
-
-                </div>
-
-                <div class="empty-description">
-
-                    Натисни на категорію вище,
-
-                    щоб побачити підкатегорії
-
-                </div>
-
-            </div>
-
-        `;
-
+        container.innerHTML = "";
         return;
-
     }
 
     const filtered =
@@ -5134,6 +5418,7 @@ function renderAnalyticsCategoryDetails(expenses) {
 
         );
 
+
     if (!filtered.length) {
 
         container.innerHTML = "";
@@ -5141,6 +5426,7 @@ function renderAnalyticsCategoryDetails(expenses) {
         return;
 
     }
+
 
     const total =
 
@@ -5154,13 +5440,16 @@ function renderAnalyticsCategoryDetails(expenses) {
 
         );
 
+
     const subcategories = {};
+
 
     filtered.forEach(item => {
 
         const sub =
 
             item.subcategory || "Інше";
+
 
         subcategories[sub] =
 
@@ -5170,6 +5459,7 @@ function renderAnalyticsCategoryDetails(expenses) {
 
     });
 
+
     const icon =
 
         categories[
@@ -5177,6 +5467,7 @@ function renderAnalyticsCategoryDetails(expenses) {
             selectedAnalyticsCategory
 
         ]?.icon || "💰";
+
 
     container.innerHTML = `
 
@@ -5194,6 +5485,7 @@ function renderAnalyticsCategoryDetails(expenses) {
 
             </div>
 
+
             <div class="section-action">
 
                 ${formatMoney(total)}
@@ -5202,7 +5494,9 @@ function renderAnalyticsCategoryDetails(expenses) {
 
         </div>
 
+
         <div class="category-details">
+
 
             ${Object.entries(subcategories)
 
@@ -5212,7 +5506,9 @@ function renderAnalyticsCategoryDetails(expenses) {
 
                     <div class="subcategory-card">
 
+
                         <div class="subcategory-left">
+
 
                             <div class="subcategory-icon">
 
@@ -5226,6 +5522,7 @@ function renderAnalyticsCategoryDetails(expenses) {
 
                             </div>
 
+
                             <div class="subcategory-name">
 
                                 ${escapeHTML(
@@ -5236,7 +5533,9 @@ function renderAnalyticsCategoryDetails(expenses) {
 
                             </div>
 
+
                         </div>
+
 
                         <div class="subcategory-amount">
 
@@ -5244,11 +5543,13 @@ function renderAnalyticsCategoryDetails(expenses) {
 
                         </div>
 
+
                     </div>
 
                 `)
 
                 .join("")}
+
 
         </div>
 
@@ -5256,124 +5557,201 @@ function renderAnalyticsCategoryDetails(expenses) {
 
 }
 
+
+
 /* =========================================================
 
    DAILY CHART
 
    ========================================================= */
 
-function renderDailyChart(expenses) {
 
-    const container =
+const spendingDateFormat = new Intl.DateTimeFormat("uk-UA", { day: "numeric", month: "long" });
+const calendarAmountFormat = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 });
+const compactCalendarAmountFormat = new Intl.NumberFormat("uk-UA", {
+    notation: "compact",
+    maximumFractionDigits: 1
+});
 
-        $("analytics-daily-chart");
+function getDailyExpenses(date, expenses) {
+    const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    const days = Array.from({ length: daysInMonth }, () => ({ total: 0, expenses: [] }));
 
-    if (!container) return;
-
-    const year =
-
-        analyticsDate.getFullYear();
-
-    const month =
-
-        analyticsDate.getMonth();
-
-    const days =
-
-        new Date(
-
-            year,
-
-            month + 1,
-
-            0
-
-        ).getDate();
-
-    const daily = {};
-
-    for (let day = 1; day <= days; day++) {
-
-        daily[day] = 0;
-
-    }
-
-    expenses.forEach(item => {
-
-        const date =
-
-            parseDate(item.date);
-
-        const day =
-
-            date.getDate();
-
-        daily[day] =
-
-            (daily[day] || 0) +
-
-            Number(item.amount || 0);
-
+    expenses.forEach(expense => {
+        const day = days[parseDate(expense.date).getDate() - 1];
+        day.total += Number(expense.amount);
+        day.expenses.push(expense);
     });
 
-    const max =
+    return days;
+}
 
-        Math.max(
+function renderSpendingTimeline(expenses) {
+    const previousDate = monthStartingAt(analyticsDate, -1);
+    const currentMonth = formatAnalyticsMonth(analyticsDate);
+    const previousMonth = formatAnalyticsMonth(previousDate);
+    const current = getDailyExpenses(analyticsDate, expenses);
+    const previous = getDailyExpenses(previousDate, getMonthExpenses(previousDate));
+    const days = current.map((entry, index) => ({
+        ...entry,
+        day: index + 1,
+        date: new Date(analyticsDate.getFullYear(), analyticsDate.getMonth(), index + 1),
+        previousTotal: previous[index]?.total
+    }));
 
-            ...Object.values(daily),
+    $("expense-chart-current-legend").textContent = currentMonth;
+    $("expense-chart-previous-legend").textContent = previousMonth;
+    $("spending-calendar-month").textContent = currentMonth;
 
-            1
+    const chart = $("analytics-daily-chart");
+    const calendar = $("spending-calendar-days");
+    const chartButtons = renderDailyChart(chart, days, currentMonth, previousMonth);
+    const calendarButtons = renderSpendingCalendar(calendar, days);
 
-        );
+    function showDay(day) {
+        const entry = days[day - 1];
+        [chartButtons, calendarButtons].forEach(buttons => {
+            buttons.forEach((button, index) => {
+                const selected = index === day - 1;
+                button.tabIndex = selected ? 0 : -1;
+                button.setAttribute("aria-pressed", String(selected));
+            });
+        });
 
-    container.innerHTML =
+        const date = spendingDateFormat.format(entry.date);
+        const currentAmount = formatMoney(entry.total);
+        const previousAmount = entry.previousTotal === undefined
+            ? "Такого дня немає"
+            : formatMoney(entry.previousTotal);
+        $("analytics-daily-detail").innerHTML = `
+            <strong>${date}</strong>
+            <span class="cashflow-current">${currentMonth} · ${currentAmount}</span>
+            <span class="cashflow-previous">${previousMonth} · ${previousAmount}</span>
+        `;
 
-        Object.entries(daily)
+        $("spending-calendar-day-heading").textContent = date;
+        $("spending-calendar-day-total").textContent = currentAmount;
+        renderCalendarDayExpenses(entry.expenses);
+    }
 
-            .map(([day, amount]) => {
+    function selectDay(day) {
+        selectedAnalyticsDay = day;
+        showDay(day);
+    }
 
-                const height =
+    [chart, calendar].forEach(container => {
+        const buttons = container === chart ? chartButtons : calendarButtons;
+        container.onclick = event => {
+            const day = Number(event.target.closest("button[data-spending-day]")?.dataset.spendingDay);
+            if (day) selectDay(day);
+        };
+        container.onkeydown = event => {
+            const day = Number(event.target.closest("button[data-spending-day]")?.dataset.spendingDay);
+            if (!day) return;
 
-                    amount > 0
+            const offsets = container === calendar
+                ? { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+                : { ArrowLeft: -1, ArrowRight: 1 };
+            let nextDay;
+            if (event.key === "Home") nextDay = 1;
+            else if (event.key === "End") nextDay = days.length;
+            else if (typeof offsets[event.key] === "number") nextDay = day + offsets[event.key];
+            else return;
 
-                        ? Math.max(
+            event.preventDefault();
+            if (nextDay < 1 || nextDay > days.length) return;
+            selectDay(nextDay);
+            buttons[nextDay - 1].focus();
+        };
+    });
 
-                            4,
+    const lastExpenseDay = days.reduce((last, entry) => entry.expenses.length ? entry.day : last, 0);
+    const now = new Date();
+    const today = monthStartingAt(now).getTime() === analyticsDate.getTime() ? now.getDate() : 1;
+    showDay(selectedAnalyticsDay ?? (lastExpenseDay || today));
+}
 
-                            (amount / max) * 130
+function renderDailyChart(chart, days, currentMonth, previousMonth) {
+    chart.style.setProperty("--cashflow-days", days.length);
+    const max = Math.max(...days.flatMap(entry => [entry.total, entry.previousTotal ?? 0])) || 1;
 
-                        )
+    const buttons = days.map(entry => {
+        const button = document.createElement("button");
+        const date = spendingDateFormat.format(entry.date);
+        const prior = entry.previousTotal === undefined ? "такого дня немає" : formatMoney(entry.previousTotal);
+        const label = [1, 5, 10, 15, 20, 25, days.length].includes(entry.day) ? entry.day : "";
 
-                        : 3;
+        button.type = "button";
+        button.className = "cashflow-day";
+        button.dataset.spendingDay = entry.day;
+        button.setAttribute("aria-label", `${date} · ${currentMonth} ${formatMoney(entry.total)} · ${previousMonth} ${prior}`);
+        button.innerHTML = `
+            <span class="cashflow-bars" aria-hidden="true">
+                <span class="cashflow-bar is-current" style="height:${entry.total / max * 100}%" ${entry.total ? "" : "hidden"}></span>
+                <span class="cashflow-bar is-previous" style="height:${(entry.previousTotal ?? 0) / max * 100}%" ${entry.previousTotal ? "" : "hidden"}></span>
+            </span>
+            <span class="cashflow-day-label" aria-hidden="true">${label}</span>
+        `;
+        return button;
+    });
+    chart.replaceChildren(...buttons);
+    return buttons;
+}
 
-                return `
+function renderSpendingCalendar(calendar, days) {
+    const firstWeekday = (days[0].date.getDay() + 6) % 7;
+    const now = new Date();
+    const today = isSameMonth(now, analyticsDate.getFullYear(), analyticsDate.getMonth()) ? now.getDate() : 0;
+    const spacers = Array.from({ length: firstWeekday }, () => {
+        const spacer = document.createElement("span");
+        spacer.className = "spending-calendar-spacer";
+        spacer.setAttribute("aria-hidden", "true");
+        return spacer;
+    });
+    const buttons = days.map(entry => {
+        const button = document.createElement("button");
+        const exact = formatMoney(entry.total);
+        const amountFormat = entry.total >= 10000 ? compactCalendarAmountFormat : calendarAmountFormat;
+        const display = amountFormat.format(entry.total).replace(/[\u00a0\u202f]/g, " ");
+        const label = `${spendingDateFormat.format(entry.date)} · витрати ${exact}`;
 
-                    <div class="chart-column">
+        button.type = "button";
+        button.className = "spending-calendar-day";
+        button.classList.toggle("has-expenses", entry.expenses.length > 0);
+        button.dataset.spendingDay = entry.day;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        if (entry.day === today) button.setAttribute("aria-current", "date");
+        button.innerHTML = `
+            <span class="spending-calendar-date">${entry.day}</span>
+            <span class="spending-calendar-amount">${display}</span>
+        `;
+        return button;
+    });
+    calendar.replaceChildren(...spacers, ...buttons);
+    return buttons;
+}
 
-                        <div
-
-                            class="chart-bar"
-
-                            style="height:${height}px"
-
-                            title="${formatMoney(amount)}"
-
-                        ></div>
-
-                        <div class="chart-day">
-
-                            ${day}
-
-                        </div>
-
-                    </div>
-
-                `;
-
-            })
-
-            .join("");
-
+function renderCalendarDayExpenses(expenses) {
+    const list = $("spending-calendar-transactions");
+    if (!expenses.length) {
+        list.innerHTML = '<p class="analytics-empty">За цей день витрат немає.</p>';
+        return;
+    }
+    list.innerHTML = [...expenses]
+        .sort((a, b) => parseDate(b.date) - parseDate(a.date))
+        .map(transactionHTML)
+        .join("");
+    list.querySelectorAll(".transaction-card").forEach(card => {
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                card.click();
+            }
+        });
+    });
 }
 
 /* =========================================================
@@ -5382,21 +5760,26 @@ function renderDailyChart(expenses) {
 
    ========================================================= */
 
+
 function renderTopSubcategories(expenses) {
 
     const container =
 
         $("analytics-subcategories");
 
+
     if (!container) return;
 
+
     const totals = {};
+
 
     expenses.forEach(item => {
 
         const sub =
 
             item.subcategory || "Інше";
+
 
         totals[sub] =
 
@@ -5406,6 +5789,7 @@ function renderTopSubcategories(expenses) {
 
     });
 
+
     const entries =
 
         Object.entries(totals)
@@ -5414,6 +5798,7 @@ function renderTopSubcategories(expenses) {
 
             .slice(0, 8);
 
+
     if (!entries.length) {
 
         container.innerHTML = `
@@ -5421,6 +5806,7 @@ function renderTopSubcategories(expenses) {
             <div class="empty-state">
 
                 <div class="empty-icon">📊</div>
+
 
                 <div class="empty-title">
 
@@ -5432,13 +5818,16 @@ function renderTopSubcategories(expenses) {
 
         `;
 
+
         return;
 
     }
 
+
     const max =
 
         entries[0][1];
+
 
     container.innerHTML =
 
@@ -5446,15 +5835,19 @@ function renderTopSubcategories(expenses) {
 
             ([name, amount]) => {
 
+
                 const percent =
 
                     (amount / max) * 100;
+
 
                 return `
 
                     <div class="subcategory-progress-card">
 
+
                         <div class="subcategory-progress-top">
+
 
                             <span>
 
@@ -5462,15 +5855,19 @@ function renderTopSubcategories(expenses) {
 
                             </span>
 
+
                             <span>
 
                                 ${formatMoney(amount)}
 
                             </span>
 
+
                         </div>
 
+
                         <div class="subcategory-progress">
+
 
                             <div
 
@@ -5480,7 +5877,9 @@ function renderTopSubcategories(expenses) {
 
                             ></div>
 
+
                         </div>
+
 
                     </div>
 
@@ -5492,11 +5891,14 @@ function renderTopSubcategories(expenses) {
 
 }
 
+
+
 /* =========================================================
 
    SAVING POTENTIAL
 
    ========================================================= */
+
 
 function renderSavingPotential(expenses) {
 
@@ -5504,15 +5906,19 @@ function renderSavingPotential(expenses) {
 
         $("analytics-saving-potential");
 
+
     if (!container) return;
 
+
     const totals = {};
+
 
     expenses.forEach(item => {
 
         const category =
 
             item.category || "Інше";
+
 
         totals[category] =
 
@@ -5522,11 +5928,13 @@ function renderSavingPotential(expenses) {
 
     });
 
+
     const entries =
 
         Object.entries(totals)
 
             .sort((a, b) => b[1] - a[1]);
+
 
     if (!entries.length) {
 
@@ -5536,19 +5944,23 @@ function renderSavingPotential(expenses) {
 
     }
 
+
     container.innerHTML =
 
         entries.map(
 
             ([category, amount]) => {
 
+
                 const data =
 
                     categories[category];
 
+
                 return `
 
                     <div class="saving-card">
+
 
                         <div class="saving-icon">
 
@@ -5556,13 +5968,16 @@ function renderSavingPotential(expenses) {
 
                         </div>
 
+
                         <div class="saving-info">
+
 
                             <div class="saving-name">
 
                                 ${escapeHTML(category)}
 
                             </div>
+
 
                             <div class="saving-level">
 
@@ -5572,13 +5987,16 @@ function renderSavingPotential(expenses) {
 
                             </div>
 
+
                         </div>
+
 
                         <div class="saving-amount">
 
                             ${formatMoney(amount)}
 
                         </div>
+
 
                     </div>
 
@@ -5590,198 +6008,100 @@ function renderSavingPotential(expenses) {
 
 }
 
+
+
 /* =========================================================
 
    COMPARISON
 
    ========================================================= */
 
+
+function getComparisonMonths() {
+    return comparisonMonths ?? {
+        first: analyticsDate,
+        second: monthStartingAt(analyticsDate, -1)
+    };
+}
+
+function changeComparisonMonth(period) {
+    const month = Number($(`comparison-${period}-month`).value);
+    const yearInput = $(`comparison-${period}-year`);
+    const year = yearInput.valueAsNumber;
+    if (!yearInput.reportValidity() || !Number.isInteger(year) || year < 1900 || year > 9999) return;
+
+    comparisonMonths = { ...getComparisonMonths(), [period]: new Date(year, month, 1) };
+    renderComparison();
+}
+
+function resetComparisonMonths() {
+    comparisonMonths = null;
+    renderComparison();
+    $("comparison-first-month").focus();
+}
+
 function renderComparison() {
-
-    const currentYear =
-
-        analyticsDate.getFullYear();
-
-    const currentMonth =
-
-        analyticsDate.getMonth();
-
-    const previousDate =
-
-        new Date(
-
-            currentYear,
-
-            currentMonth - 1,
-
-            1
-
-        );
-
-    const previousYear =
-
-        previousDate.getFullYear();
-
-    const previousMonth =
-
-        previousDate.getMonth();
-
-    const currentExpenses =
-
-        getExpensesForMonth(
-
-            currentYear,
-
-            currentMonth
-
-        );
-
-    const previousExpenses =
-
-        getExpensesForMonth(
-
-            previousYear,
-
-            previousMonth
-
-        );
-
-    const currentTotal =
-
-        currentExpenses.reduce(
-
-            (sum, item) =>
-
-                sum + Number(item.amount || 0),
-
-            0
-
-        );
-
-    const previousTotal =
-
-        previousExpenses.reduce(
-
-            (sum, item) =>
-
-                sum + Number(item.amount || 0),
-
-            0
-
-        );
-
-    const difference =
-
-        currentTotal - previousTotal;
-
-    let percent = 0;
-
-    if (previousTotal > 0) {
-
-        percent =
-
-            (difference / previousTotal) * 100;
-
-    }
-
-    if ($("comparison-current-month")) {
-
-        $("comparison-current-month").textContent =
-
-            `${MONTHS[currentMonth]} ${currentYear}`;
-
-    }
-
-    if ($("comparison-previous-month")) {
-
-        $("comparison-previous-month").textContent =
-
-            `${MONTHS[previousMonth]} ${previousYear}`;
-
-    }
-
-    if ($("comparison-difference")) {
-
-        $("comparison-difference").className =
-
-            "comparison-difference " +
-
-            (difference > 0 ? "positive" : difference < 0 ? "negative" : "neutral");
-
-        $("comparison-difference").textContent =
-
-            `${difference >= 0 ? "+" : ""}${formatMoney(difference)}`;
-
-    }
-
-    if ($("comparison-percent")) {
-
-        $("comparison-percent").textContent =
-
-            previousTotal > 0
-
-                ? `${difference >= 0 ? "+" : ""}${percent.toFixed(1)}%`
-
-                : "Немає даних за минулий місяць";
-
-    }
-
-    if ($("comparison-message")) {
-
-        if (difference < 0) {
-
-            $("comparison-message").textContent =
-
-                `У цьому місяці витрачено на ${formatMoney(
-
-                    Math.abs(difference)
-
-                )} менше, ніж минулого місяця.`;
-
-        } else if (difference > 0) {
-
-            $("comparison-message").textContent =
-
-                `У цьому місяці витрачено на ${formatMoney(
-
-                    difference
-
-                )} більше, ніж минулого місяця.`;
-
-        } else {
-
-            $("comparison-message").textContent =
-
-                "Витрати залишилися на тому ж рівні.";
-
+    const dates = getComparisonMonths();
+    Object.entries(dates).forEach(([period, date]) => {
+        const select = $(`comparison-${period}-month`);
+        if (!select.options.length) {
+            select.replaceChildren(...MONTHS.map((month, index) => new Option(month, index)));
         }
+        select.value = date.getMonth();
+        $(`comparison-${period}-year`).value = date.getFullYear();
+    });
 
-    }
+    const firstLabel = formatAnalyticsMonth(dates.first);
+    const secondLabel = formatAnalyticsMonth(dates.second);
+    $("comparison-period-summary").textContent = `Перший період ${firstLabel} · Другий період ${secondLabel}`;
+    $("comparison-reset").hidden = comparisonMonths === null;
 
-    if ($("comparison-current-total")) {
+    const current = getAnalyticsMonth(dates.first);
+    const previous = getAnalyticsMonth(dates.second);
+    const rows = [
+        { label: "Доходи", current: current.incomeTotal, previous: previous.incomeTotal, direction: 1 },
+        { label: "Витрати", current: current.expenseTotal, previous: previous.expenseTotal, direction: -1 },
+        {
+            label: "Різниця",
+            current: current.incomeTotal - current.expenseTotal,
+            previous: previous.incomeTotal - previous.expenseTotal
+        }
+    ];
+    $("analytics-comparison-metrics").innerHTML = `
+        <table class="analytics-comparison-table" aria-label="Порівняння фінансів за два місяці" aria-describedby="comparison-period-summary">
+            <thead>
+                <tr>
+                    <th scope="col">Показник</th>
+                    <th scope="col">Перший</th>
+                    <th scope="col">Другий</th>
+                    <th scope="col">Зміна</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => {
+                    const difference = Math.round((row.current - row.previous) * 100) / 100 || 0;
+                    const trend = difference * (row.direction ?? 1);
+                    const trendClass = trend > 0 ? "is-positive" : trend < 0 ? "is-negative" : "";
+                    const percent = row.direction && row.previous > 0
+                        ? (difference > 0 ? "+" : "") + analyticsPercent.format(difference / row.previous)
+                        : "";
+                    return `
+                        <tr>
+                            <th scope="row">${row.label}</th>
+                            <td>${formatMoney(row.current)}</td>
+                            <td>${formatMoney(row.previous)}</td>
+                            <td class="${trendClass}">
+                                ${formatAnalyticsChange(difference)}
+                                ${percent ? `<small>${percent}</small>` : ""}
+                            </td>
+                        </tr>
+                    `;
+                }).join("")}
+            </tbody>
+        </table>
+    `;
 
-        $("comparison-current-total").textContent =
-
-            formatMoney(currentTotal);
-
-    }
-
-    if ($("comparison-previous-total")) {
-
-        $("comparison-previous-total").textContent =
-
-            formatMoney(previousTotal);
-
-    }
-
-    renderComparisonCategories(
-
-        currentExpenses,
-
-        previousExpenses
-
-    );
-
+    renderComparisonCategories(current.expenses, previous.expenses);
 }
 
 /* =========================================================
@@ -5789,6 +6109,7 @@ function renderComparison() {
    COMPARISON CATEGORIES
 
    ========================================================= */
+
 
 function renderComparisonCategories(
 
@@ -5802,11 +6123,14 @@ function renderComparisonCategories(
 
         $("comparison-categories");
 
+
     if (!container) return;
+
 
     const current = {};
 
     const previous = {};
+
 
     currentExpenses.forEach(item => {
 
@@ -5818,6 +6142,7 @@ function renderComparisonCategories(
 
     });
 
+
     previousExpenses.forEach(item => {
 
         previous[item.category] =
@@ -5828,6 +6153,7 @@ function renderComparisonCategories(
 
     });
 
+
     const categoriesSet =
 
         new Set([
@@ -5837,6 +6163,7 @@ function renderComparisonCategories(
             ...Object.keys(previous)
 
         ]);
+
 
     const entries =
 
@@ -5868,13 +6195,21 @@ function renderComparisonCategories(
 
             );
 
+
+    if (!entries.length) {
+        container.innerHTML = '<p class="analytics-empty">За ці два місяці витрат немає.</p>';
+        return;
+    }
+
     container.innerHTML =
 
         entries.map(item => `
 
             <div class="subcategory-card">
 
+
                 <div class="subcategory-left">
+
 
                     <div class="subcategory-icon">
 
@@ -5890,7 +6225,9 @@ function renderComparisonCategories(
 
                     </div>
 
+
                     <div>
+
 
                         <div class="subcategory-name">
 
@@ -5901,6 +6238,7 @@ function renderComparisonCategories(
                             )}
 
                         </div>
+
 
                         <div
 
@@ -5918,17 +6256,18 @@ function renderComparisonCategories(
 
                             ${formatMoney(item.current)}
 
-                            зараз /
-
+                            у першому періоді /
                             ${formatMoney(item.previous)}
-
-                            минулого місяця
+                            у другому
 
                         </div>
 
+
                     </div>
 
+
                 </div>
+
 
                 <div
 
@@ -5966,17 +6305,21 @@ function renderComparisonCategories(
 
                 </div>
 
+
             </div>
 
         `).join("");
 
 }
 
+
+
 /* =========================================================
 
    BUDGET
 
    ========================================================= */
+
 
 function openBudgetModal() {
 
@@ -5988,13 +6331,16 @@ function openBudgetModal() {
 
     }
 
+
     openModal("budget-modal");
 
 }
 
+
 function saveBudget() {
 
     const value = parseAmount($("budget-amount")?.value);
+
 
     if (value < 0) {
 
@@ -6006,17 +6352,23 @@ function saveBudget() {
 
         );
 
+
         return;
 
     }
 
+
     budget = value;
+
 
     saveData();
 
+
     closeModal("budget-modal");
 
+
     renderAll();
+
 
     showToast(
 
@@ -6028,6 +6380,7 @@ function saveBudget() {
 
 }
 
+
 function renderBudgetPage() {
 
     const expenses = getMonthExpenses();
@@ -6036,19 +6389,23 @@ function renderBudgetPage() {
 
     const percent = budget > 0 ? (spent / budget) * 100 : 0;
 
+
     if ($("budget-page-total")) {
 
         $("budget-page-total").textContent = formatMoney(budget);
 
     }
 
+
     applyBudgetProgress($("budget-page-progress"), percent);
+
 
     if ($("budget-page-spent")) {
 
         $("budget-page-spent").textContent = formatMoney(spent);
 
     }
+
 
     if ($("budget-page-left")) {
 
@@ -6058,9 +6415,11 @@ function renderBudgetPage() {
 
     }
 
+
     renderBudgetCategories(expenses);
 
 }
+
 
 /* =========================================================
 
@@ -6068,15 +6427,19 @@ function renderBudgetPage() {
 
    ========================================================= */
 
+
 function renderBudgetCategories(expenses) {
 
     const container =
 
         $("budget-categories");
 
+
     if (!container) return;
 
+
     const totals = {};
+
 
     expenses.forEach(item => {
 
@@ -6088,11 +6451,13 @@ function renderBudgetCategories(expenses) {
 
     });
 
+
     const entries =
 
         Object.entries(totals)
 
             .sort((a, b) => b[1] - a[1]);
+
 
     if (!entries.length) {
 
@@ -6101,6 +6466,7 @@ function renderBudgetCategories(expenses) {
             <div class="empty-state">
 
                 <div class="empty-icon">💰</div>
+
 
                 <div class="empty-title">
 
@@ -6112,15 +6478,18 @@ function renderBudgetCategories(expenses) {
 
         `;
 
+
         return;
 
     }
+
 
     container.innerHTML =
 
         entries.map(
 
             ([category, amount]) => {
+
 
                 const percent =
 
@@ -6136,11 +6505,14 @@ function renderBudgetCategories(expenses) {
 
                         : 0;
 
+
                 return `
 
                     <div class="budget-category">
 
+
                         <div class="budget-category-top">
+
 
                             <div class="budget-category-name">
 
@@ -6158,15 +6530,19 @@ function renderBudgetCategories(expenses) {
 
                             </div>
 
+
                             <div class="budget-category-values">
 
                                 ${formatMoney(amount)}
 
                             </div>
 
+
                         </div>
 
+
                         <div class="progress">
+
 
                             <div
 
@@ -6176,7 +6552,9 @@ function renderBudgetCategories(expenses) {
 
                             ></div>
 
+
                         </div>
+
 
                     </div>
 
@@ -6188,15 +6566,19 @@ function renderBudgetCategories(expenses) {
 
 }
 
+
+
 /* =========================================================
 
    GOALS
 
    ========================================================= */
 
+
 function openGoalModal() {
 
     selectedGoalId = null;
+
 
     if ($("goal-name")) {
 
@@ -6204,15 +6586,18 @@ function openGoalModal() {
 
     }
 
+
     if ($("goal-target")) {
 
         $("goal-target").value = "";
 
     }
 
+
     openModal("goal-modal");
 
 }
+
 
 function saveGoal() {
 
@@ -6220,7 +6605,9 @@ function saveGoal() {
 
         $("goal-name")?.value.trim() || "";
 
+
     const target = parseAmount($("goal-target")?.value);
+
 
     if (!name) {
 
@@ -6232,9 +6619,11 @@ function saveGoal() {
 
         );
 
+
         return;
 
     }
+
 
     if (!target || target <= 0) {
 
@@ -6246,9 +6635,11 @@ function saveGoal() {
 
         );
 
+
         return;
 
     }
+
 
     goals.push({
 
@@ -6264,11 +6655,15 @@ function saveGoal() {
 
     });
 
+
     saveData();
+
 
     closeModal("goal-modal");
 
+
     renderGoals();
+
 
     showToast(
 
@@ -6280,13 +6675,16 @@ function saveGoal() {
 
 }
 
+
 function renderGoals() {
 
     const container =
 
         $("goals-list");
 
+
     if (!container) return;
+
 
     if (!goals.length) {
 
@@ -6294,17 +6692,20 @@ function renderGoals() {
 
             <div class="empty-state">
 
+
                 <div class="empty-icon">
 
                     🎯
 
                 </div>
 
+
                 <div class="empty-title">
 
                     Немає цілей
 
                 </div>
+
 
                 <div class="empty-description">
 
@@ -6314,17 +6715,21 @@ function renderGoals() {
 
                 </div>
 
+
             </div>
 
         `;
+
 
         return;
 
     }
 
+
     container.innerHTML =
 
         goals.map(goal => {
+
 
             const percent =
 
@@ -6340,11 +6745,14 @@ function renderGoals() {
 
                     : 0;
 
+
             return `
 
                 <div class="goal-card">
 
+
                     <div class="goal-top">
+
 
                         <div class="goal-name">
 
@@ -6354,15 +6762,19 @@ function renderGoals() {
 
                         </div>
 
+
                         <div class="goal-percent">
 
                             ${Math.round(percent)}%
 
                         </div>
 
+
                     </div>
 
+
                     <div class="goal-values">
+
 
                         <div class="goal-current">
 
@@ -6370,15 +6782,19 @@ function renderGoals() {
 
                         </div>
 
+
                         <div class="goal-target">
 
                             ${formatMoney(goal.target)}
 
                         </div>
 
+
                     </div>
 
+
                     <div class="goal-progress">
+
 
                         <div
 
@@ -6388,7 +6804,9 @@ function renderGoals() {
 
                         ></div>
 
+
                     </div>
+
 
                     <button
 
@@ -6404,6 +6822,7 @@ function renderGoals() {
 
                     </button>
 
+
                     <button
 
                         class="danger-button"
@@ -6418,6 +6837,7 @@ function renderGoals() {
 
                     </button>
 
+
                 </div>
 
             `;
@@ -6426,23 +6846,30 @@ function renderGoals() {
 
 }
 
+
+
 /* =========================================================
 
    GOAL MONEY
 
    ========================================================= */
 
+
 function deleteGoal(id) {
 
     const index = goals.findIndex(item => item.id === id);
 
+
     if (index === -1) return;
 
+
     const [goal] = goals.splice(index, 1);
+
 
     saveData();
 
     renderGoals();
+
 
     showToast("🗑️", `Ціль «${goal.name}» видалено`, {
 
@@ -6466,9 +6893,11 @@ function deleteGoal(id) {
 
 }
 
+
 function openGoalMoneyModal(id) {
 
     selectedGoalId = id;
+
 
     const goal =
 
@@ -6478,7 +6907,9 @@ function openGoalMoneyModal(id) {
 
         );
 
+
     if (!goal) return;
+
 
     if ($("goal-money-name")) {
 
@@ -6488,21 +6919,26 @@ function openGoalMoneyModal(id) {
 
     }
 
+
     if ($("goal-money-amount")) {
 
         $("goal-money-amount").value = "";
 
     }
 
+
     openModal("goal-money-modal");
 
 }
+
 
 function addMoneyToGoal() {
 
     if (!selectedGoalId) return;
 
+
     const amount = parseAmount($("goal-money-amount")?.value);
+
 
     if (!amount || amount <= 0) {
 
@@ -6514,9 +6950,11 @@ function addMoneyToGoal() {
 
         );
 
+
         return;
 
     }
+
 
     const goal =
 
@@ -6528,9 +6966,12 @@ function addMoneyToGoal() {
 
         );
 
+
     if (!goal) return;
 
+
     goal.current += amount;
+
 
     if (goal.current > goal.target) {
 
@@ -6538,11 +6979,15 @@ function addMoneyToGoal() {
 
     }
 
+
     saveData();
+
 
     closeModal("goal-money-modal");
 
+
     renderGoals();
+
 
     showToast(
 
@@ -6554,11 +6999,14 @@ function addMoneyToGoal() {
 
 }
 
+
+
 /* =========================================================
 
    SETTINGS
 
    ========================================================= */
+
 
 function renderSettings() {
 
@@ -6570,6 +7018,7 @@ function renderSettings() {
 
     }
 
+
     if ($("settings-name")) {
 
         $("settings-name").value =
@@ -6578,6 +7027,7 @@ function renderSettings() {
 
     }
 
+
     if ($("settings-avatar")) {
 
         $("settings-avatar").textContent =
@@ -6585,6 +7035,7 @@ function renderSettings() {
             getInitials(userName);
 
     }
+
 
     if ($("header-avatar")) {
 
@@ -6596,6 +7047,7 @@ function renderSettings() {
 
 }
 
+
 function getInitials(name) {
 
     const parts =
@@ -6605,6 +7057,7 @@ function getInitials(name) {
             .trim()
 
             .split(/\s+/);
+
 
     if (parts.length === 1) {
 
@@ -6616,6 +7069,7 @@ function getInitials(name) {
 
     }
 
+
     return (
 
         parts[0].charAt(0) +
@@ -6626,11 +7080,13 @@ function getInitials(name) {
 
 }
 
+
 function saveUserName() {
 
     const value =
 
         $("settings-name")?.value.trim() || "";
+
 
     if (!value) {
 
@@ -6642,17 +7098,21 @@ function saveUserName() {
 
         );
 
+
         return;
 
     }
 
+
     userName = value;
+
 
     saveData();
 
     renderSettings();
 
     renderHome();
+
 
     showToast(
 
@@ -6664,11 +7124,14 @@ function saveUserName() {
 
 }
 
+
+
 /* =========================================================
 
    EXPORT
 
    ========================================================= */
+
 
 async function saveFile(content, fileName, mimeType) {
 
@@ -6679,6 +7142,7 @@ async function saveFile(content, fileName, mimeType) {
     try {
 
         const file = new File([content], fileName, { type: mimeType });
+
 
         if (
 
@@ -6702,11 +7166,13 @@ async function saveFile(content, fileName, mimeType) {
 
     }
 
+
     const blob = new Blob([content], { type: mimeType });
 
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
+
 
     link.href = url;
 
@@ -6718,11 +7184,14 @@ async function saveFile(content, fileName, mimeType) {
 
     link.remove();
 
+
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+
 
     return true;
 
 }
+
 
 async function exportData() {
 
@@ -6748,6 +7217,7 @@ async function exportData() {
 
     };
 
+
     const saved = await saveFile(
 
         JSON.stringify(data, null, 2),
@@ -6757,6 +7227,7 @@ async function exportData() {
         "application/json"
 
     );
+
 
     if (saved) {
 
@@ -6768,9 +7239,11 @@ async function exportData() {
 
 }
 
+
 function csvCell(value) {
 
     const text = String(value ?? "");
+
 
     return /[";\r\n]/.test(text)
 
@@ -6780,6 +7253,7 @@ function csvCell(value) {
 
 }
 
+
 async function exportCSV() {
 
     const rows = [
@@ -6787,6 +7261,7 @@ async function exportCSV() {
         ["Дата", "Тип", "Сума", "Категорія", "Підкатегорія", "Опис"]
 
     ];
+
 
     [...transactions]
 
@@ -6812,6 +7287,7 @@ async function exportCSV() {
 
         });
 
+
     /* BOM + ";" — щоб Excel відкрив українською без "кракозябрів" */
 
     const csv =
@@ -6819,6 +7295,7 @@ async function exportCSV() {
         "\uFEFF" +
 
         rows.map(row => row.map(csvCell).join(";")).join("\r\n");
+
 
     const saved = await saveFile(
 
@@ -6830,6 +7307,7 @@ async function exportCSV() {
 
     );
 
+
     if (saved) {
 
         showToast("✓", "CSV збережено");
@@ -6838,17 +7316,20 @@ async function exportCSV() {
 
 }
 
+
 /* =========================================================
 
    BACKUP REMINDER + PERSISTENT STORAGE
 
    ========================================================= */
 
+
 function getLastBackup() {
 
     return loadNumber("myMoneLastBackup");
 
 }
+
 
 function markBackupDone() {
 
@@ -6860,6 +7341,7 @@ function markBackupDone() {
 
 }
 
+
 function snoozeBackupBanner() {
 
     safeSet("myMoneBackupSnooze", String(Date.now() + 7 * 86400000));
@@ -6868,11 +7350,14 @@ function snoozeBackupBanner() {
 
 }
 
+
 function renderBackupBanner() {
 
     const banner = $("backup-banner");
 
+
     if (!banner) return;
+
 
     const last = getLastBackup();
 
@@ -6886,7 +7371,9 @@ function renderBackupBanner() {
 
         now > loadNumber("myMoneBackupSnooze");
 
+
     banner.style.display = needed ? "flex" : "none";
+
 
     if ($("backup-banner-text")) {
 
@@ -6900,9 +7387,11 @@ function renderBackupBanner() {
 
 }
 
+
 function renderSettingsExtras() {
 
     const last = getLastBackup();
+
 
     if ($("settings-last-backup")) {
 
@@ -6914,9 +7403,12 @@ function renderSettingsExtras() {
 
     }
 
+
     const status = $("settings-storage-status");
 
+
     if (!status) return;
+
 
     if (navigator.storage && navigator.storage.persisted) {
 
@@ -6948,6 +7440,7 @@ function renderSettingsExtras() {
 
 }
 
+
 async function requestPersistentStorage() {
 
     try {
@@ -6966,11 +7459,13 @@ async function requestPersistentStorage() {
 
 }
 
+
 /* =========================================================
 
    IMPORT
 
    ========================================================= */
+
 
 function importData(event) {
 
@@ -6978,9 +7473,12 @@ function importData(event) {
 
     const file = input.files && input.files[0];
 
+
     if (!file) return;
 
+
     const reader = new FileReader();
+
 
     reader.onload = function () {
 
@@ -6988,11 +7486,13 @@ function importData(event) {
 
             const data = JSON.parse(reader.result);
 
+
             if (!data || typeof data !== "object" || Array.isArray(data)) {
 
                 throw new Error("format");
 
             }
+
 
             if (
 
@@ -7008,11 +7508,13 @@ function importData(event) {
 
             }
 
+
             if (!confirm("Замінити поточні дані даними з файлу?")) {
 
                 return;
 
             }
+
 
             transactions = Array.isArray(data.transactions) ? data.transactions : [];
 
@@ -7022,6 +7524,7 @@ function importData(event) {
 
             customRules = Array.isArray(data.rules) ? data.rules : [];
 
+
             const importedBudget = Number(data.budget);
 
             budget = Number.isFinite(importedBudget) && importedBudget > 0
@@ -7030,11 +7533,13 @@ function importData(event) {
 
                 : 0;
 
+
             if (typeof data.userName === "string" && data.userName.trim()) {
 
                 userName = data.userName.trim().slice(0, 40);
 
             }
+
 
             /* Файли старої версії містили окреме поле income */
 
@@ -7044,13 +7549,16 @@ function importData(event) {
 
             }
 
+
             selectedAnalyticsCategory = null;
+
 
             migrateData();
 
             saveData();
 
             renderAll();
+
 
             showToast("✓", "Дані імпортовано");
 
@@ -7062,11 +7570,13 @@ function importData(event) {
 
     };
 
+
     reader.onerror = function () {
 
         showToast("❌", "Не вдалося прочитати файл");
 
     };
+
 
     reader.readAsText(file);
 
@@ -7074,15 +7584,18 @@ function importData(event) {
 
 }
 
+
 /* =========================================================
 
    CLEAR DATA
 
    ========================================================= */
 
+
 function clearAllData() {
 
     if (!confirm("Точно видалити всі дані My Mone?")) return;
+
 
     transactions = [];
 
@@ -7094,6 +7607,7 @@ function clearAllData() {
 
     selectedAnalyticsCategory = null;
 
+
     customRules = [];
 
     safeSet("myMoneIncome", "0");
@@ -7104,9 +7618,11 @@ function clearAllData() {
 
     renderAll();
 
+
     showToast("✓", "Усі дані видалено");
 
 }
+
 
 /* =========================================================
 
@@ -7114,41 +7630,59 @@ function clearAllData() {
 
    ========================================================= */
 
+
+const operationModalFocus = {
+    "add-operation-modal": "add-expense-option",
+    "expense-modal": "expense-amount",
+    "income-modal": "income-amount"
+};
+
 function openModal(id) {
-
     const modal = $(id);
-
     if (!modal) return;
-
     modal.classList.add("active");
-
     document.body.style.overflow = "hidden";
-
+    if (operationModalFocus[id]) {
+        modal.inert = false;
+        $("app").inert = true;
+        modal.querySelector(".modal-content").scrollTop = 0;
+        $(operationModalFocus[id]).focus({ preventScroll: true });
+    }
 }
 
 function closeModal(id) {
-
     const modal = $(id);
-
     if (!modal) return;
-
     modal.classList.remove("active");
-
-    const anyOpen =
-
-        document.querySelector(
-
-            ".modal.active"
-
-        );
-
-    if (!anyOpen) {
-
+    if (operationModalFocus[id]) {
+        if (modal.contains(document.activeElement)) document.activeElement.blur();
+        modal.inert = true;
+    }
+    if (!document.querySelector(".modal.active")) {
         document.body.style.overflow = "";
+        if (operationModalFocus[id]) {
+            $("app").inert = false;
+            restoreAddOperationFocus();
+        }
+    }
+}
 
+function restoreAddOperationFocus() {
+    const button = $("add-operation-button");
+    const deadline = performance.now() + 1000;
+
+    function focusWhenVisible() {
+        if (document.activeElement !== document.body || document.querySelector(".modal.active")) return;
+        if (getComputedStyle(button).visibility === "visible") {
+            button.focus({ preventScroll: true });
+        } else if (performance.now() < deadline) {
+            setTimeout(focusWhenVisible, 40);
+        }
     }
 
+    requestAnimationFrame(focusWhenVisible);
 }
+
 
 /* =========================================================
 
@@ -7156,11 +7690,13 @@ function closeModal(id) {
 
    ========================================================= */
 
+
 document.addEventListener(
 
     "click",
 
     event => {
+
 
         const modal =
 
@@ -7170,17 +7706,14 @@ document.addEventListener(
 
                 : null;
 
-        if (modal) {
 
-            modal.classList.remove("active");
-
-            document.body.style.overflow = "";
-
-        }
+        if (modal) closeModal(modal.id);
 
     }
 
 );
+
+
 
 /* =========================================================
 
@@ -7188,13 +7721,17 @@ document.addEventListener(
 
    ========================================================= */
 
+
 let toastTimer = null;
+
 
 function showToast(icon = "✓", message = "", action = null) {
 
     const toast = $("toast");
 
+
     if (!toast) return;
+
 
     if ($("toast-icon")) {
 
@@ -7202,13 +7739,16 @@ function showToast(icon = "✓", message = "", action = null) {
 
     }
 
+
     if ($("toast-message")) {
 
         $("toast-message").textContent = message;
 
     }
 
+
     const button = $("toast-action");
+
 
     if (button) {
 
@@ -7242,9 +7782,12 @@ function showToast(icon = "✓", message = "", action = null) {
 
     }
 
+
     toast.classList.add("show");
 
+
     clearTimeout(toastTimer);
+
 
     toastTimer = setTimeout(
 
@@ -7260,19 +7803,20 @@ function showToast(icon = "✓", message = "", action = null) {
 
 }
 
+
+
 /* =========================================================
 
    RENDER ALL
 
    ========================================================= */
 
+
 function renderAll() {
 
     renderHome();
 
     renderTransactions();
-
-    renderAnalytics();
 
     renderInstallments();
 
@@ -7284,45 +7828,43 @@ function renderAll() {
 
 }
 
+
+
 /* =========================================================
 
    KEYBOARD
 
    ========================================================= */
 
-document.addEventListener(
 
-    "keydown",
-
-    event => {
-
-        if (event.key !== "Escape") {
-
-            return;
-
-        }
-
-        document
-
-            .querySelectorAll(".modal.active")
-
-            .forEach(modal => {
-
-                modal.classList.remove("active");
-
-            });
-
-        document.body.style.overflow = "";
-
+document.addEventListener("keydown", event => {
+    const openModals = [...document.querySelectorAll(".modal.active")];
+    if (event.key === "Escape") {
+        openModals.forEach(modal => closeModal(modal.id));
+        return;
     }
 
-);
+    const modal = openModals[openModals.length - 1];
+    if (event.key !== "Tab" || !operationModalFocus[modal?.id]) return;
+    const focusable = [...modal.querySelectorAll("button, input, select, textarea, [href]")]
+        .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+    }
+});
 
 /* =========================================================
 
    INPUT EVENTS
 
    ========================================================= */
+
 
 document.addEventListener("input", event => {
 
@@ -7334,11 +7876,13 @@ document.addEventListener("input", event => {
 
 });
 
+
 /* =========================================================
 
    ESCAPE ATTRIBUTE
 
    ========================================================= */
+
 
 function escapeAttribute(value) {
 
@@ -7350,15 +7894,19 @@ function escapeAttribute(value) {
 
 }
 
+
+
 /* =========================================================
 
    SERVICE WORKER
 
    ========================================================= */
 
+
 function registerServiceWorker() {
 
     if (!("serviceWorker" in navigator)) return;
+
 
     /* Service Worker працює лише на https та localhost */
 
@@ -7370,15 +7918,19 @@ function registerServiceWorker() {
 
         location.hostname === "127.0.0.1";
 
+
     if (!secure) return;
 
+
     const hadController = !!navigator.serviceWorker.controller;
+
 
     /* Нова версія встановилась у фоні — пропонуємо перезапуск */
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
 
         if (!hadController) return;
+
 
         showToast("🔄", "Доступна нова версія", {
 
@@ -7391,6 +7943,7 @@ function registerServiceWorker() {
         });
 
     });
+
 
     const register = () => {
 
@@ -7408,6 +7961,7 @@ function registerServiceWorker() {
 
     };
 
+
     if (document.readyState === "complete") {
 
         register();
@@ -7420,11 +7974,13 @@ function registerServiceWorker() {
 
 }
 
+
 /* =========================================================
 
    INITIALIZATION
 
    ========================================================= */
+
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -7442,11 +7998,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+
+
 /* =========================================================
 
    INTEGRATED MOTION ENGINE - all interaction code in app.js
 
    ========================================================= */
+
 
 /* ============================================================
 
@@ -7462,9 +8021,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     "use strict";
 
+
     const prefersReducedMotion = () =>
 
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 
     const $ = id => document.getElementById(id);
 
@@ -7475,6 +8036,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeCounters = new Map();
 
     let renderDepth = 0;
+
 
     function updateNavIndicator() {
 
@@ -7508,6 +8070,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     // Animated page transitions keep the outgoing screen visible briefly.
 
     if (typeof window.showPage === "function") {
@@ -7522,6 +8085,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!next) return;
 
+
             document.querySelectorAll(".page.page-leaving").forEach(el => {
 
                 clearTimeout(timers.get(el));
@@ -7529,6 +8093,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 el.classList.remove("page-leaving");
 
             });
+
 
             const changing = previous && previous !== next;
 
@@ -7551,6 +8116,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
     }
+
 
     // Closing a bottom sheet animates out (the existing close function still
 
@@ -7586,6 +8152,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     if (typeof window.openModal === "function") {
 
         const originalOpen = window.openModal;
@@ -7608,6 +8175,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     // Ensure Escape also uses the animated closing sequence.
 
     document.addEventListener("keydown", event => {
@@ -7625,6 +8193,7 @@ document.addEventListener("DOMContentLoaded", () => {
         active.forEach(modal => window.closeModal?.(modal.id));
 
     }, true);
+
 
     // Stagger newly-rendered rows, cards, insights, rankings and bank buttons.
 
@@ -7664,6 +8233,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     // The animation engine only observes child additions: no storage mutation
 
     // and no infinite loop when modifying element styles or classes.
@@ -7692,6 +8262,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     function parseCurrency(text) {
 
         const clean = String(text || "").trim().replace(/[\u00a0\u202f\s]/g, "");
@@ -7706,13 +8277,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     const amountIds = [
 
         "balance-value", "home-income", "home-expenses", "home-budget",
 
-        "operations-total", "analytics-total", "analytics-average", "analytics-biggest",
-
-        "comparison-difference", "comparison-current-total", "comparison-previous-total",
+        "operations-total", "analytics-average", "analytics-biggest",
+        "analytics-income-total", "analytics-expense-total", "analytics-net-total",
+        "analytics-income-average", "analytics-income-biggest",
 
         "budget-page-total", "budget-page-spent", "budget-page-left"
 
@@ -7721,6 +8293,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const currencyFormat = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 });
 
     function formatCurrency(value) { return currencyFormat.format(value) + " ₴"; }
+
 
     function updateCounters() {
 
@@ -7830,6 +8403,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     ["renderHome", "renderTransactions", "renderAnalytics", "renderBudgetPage", "renderComparison", "renderAll"].forEach(name => {
 
         if (typeof window[name] !== "function") return;
@@ -7857,6 +8431,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
     });
+
 
     // Month controls, analytics tabs and category selection feel responsive.
 
@@ -7890,29 +8465,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    if (typeof window.selectAnalyticsCategory === "function") {
-
-        const original = window.selectAnalyticsCategory;
-
-        window.selectAnalyticsCategory = function (category) {
-
-            const result = original.apply(this, arguments);
-
-            document.querySelectorAll("#analytics-categories .category-card").forEach(card => {
-
-                const selected = card.querySelector(".category-name")?.textContent.trim() === category;
-
-                card.classList.toggle("selected", selected);
-
-                card.setAttribute("aria-pressed", String(selected));
-
-            });
-
-            return result;
-
-        };
-
-    }
 
     // Light tactile feedback for all controls, including dynamically created ones.
 
@@ -7935,6 +8487,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.animationName === "mm-tap") event.target.classList.remove("mm-pressed");
 
     });
+
 
     document.addEventListener("DOMContentLoaded", () => {
 
@@ -7964,3 +8517,182 @@ document.addEventListener("DOMContentLoaded", () => {
 
 })();
 
+
+
+/* ==========================================================
+
+   MY MONE / KEYBOARD-AWARE TAB BAR
+
+   Keeps the floating tabs out of the keyboard area on iOS and Android.
+
+   Visual-only: no transactions or saved financial data are changed.
+
+   ========================================================== */
+
+(function () {
+
+    "use strict";
+
+
+    const isTouchDevice = () =>
+
+        window.matchMedia("(pointer: coarse)").matches ||
+
+        navigator.maxTouchPoints > 0;
+
+
+    function isTextField(element) {
+
+        if (!(element instanceof HTMLElement)) return false;
+
+        if (element.isContentEditable) return true;
+
+        return element.matches(
+
+            'textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"])'
+
+        );
+
+    }
+
+
+    let viewportBaseline = Math.max(
+
+        window.innerHeight,
+
+        window.visualViewport?.height || 0
+
+    );
+
+    let wasEditing = false;
+
+    let blurTimeout = null;
+
+
+    function updateDockVisibility() {
+
+        const vv = window.visualViewport;
+
+        const visibleHeight = vv ? vv.height : window.innerHeight;
+
+        const editing = isTouchDevice() && isTextField(document.activeElement);
+
+
+        // Safari's visual viewport shrinks when its software keyboard opens.
+
+        // Preserve the previous maximum until the keyboard has gone away.
+
+        if (!editing && visibleHeight > viewportBaseline - 90) {
+
+            viewportBaseline = Math.max(viewportBaseline, visibleHeight);
+
+        }
+
+
+        const viewportShrunk = viewportBaseline - visibleHeight > 140;
+
+        if (editing) wasEditing = true;
+
+        if (!editing && !viewportShrunk) wasEditing = false;
+
+
+        document.body.classList.toggle(
+
+            "mm-keyboard-active",
+
+            editing || (wasEditing && viewportShrunk)
+
+        );
+
+        document.body.classList.toggle(
+
+            "mm-modal-open",
+
+            Boolean(document.querySelector(".modal.active"))
+
+        );
+
+    }
+
+
+    document.addEventListener("focusin", () => {
+
+        clearTimeout(blurTimeout);
+
+        updateDockVisibility();
+
+    }, true);
+
+
+    document.addEventListener("focusout", () => {
+
+        clearTimeout(blurTimeout);
+
+        // iPhone dismisses the keyboard asynchronously after blur.
+
+        blurTimeout = setTimeout(updateDockVisibility, 120);
+
+        setTimeout(updateDockVisibility, 450);
+
+    }, true);
+
+
+    window.visualViewport?.addEventListener(
+
+        "resize", updateDockVisibility, { passive: true }
+
+    );
+
+    window.addEventListener("resize", () => {
+
+        if (!isTextField(document.activeElement)) {
+
+            viewportBaseline = Math.max(
+
+                window.innerHeight,
+
+                window.visualViewport?.height || 0
+
+            );
+
+        }
+
+        updateDockVisibility();
+
+    }, { passive: true });
+
+
+    window.addEventListener("orientationchange", () => {
+
+        viewportBaseline = Math.max(
+
+            window.innerHeight,
+
+            window.visualViewport?.height || 0
+
+        );
+
+        setTimeout(updateDockVisibility, 350);
+
+    }, { passive: true });
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const modals = document.querySelectorAll(".modal");
+
+        const observer = new MutationObserver(updateDockVisibility);
+
+        modals.forEach(modal => observer.observe(modal, {
+
+            attributes: true,
+
+            attributeFilter: ["class"]
+
+        }));
+
+        updateDockVisibility();
+
+    });
+
+})();

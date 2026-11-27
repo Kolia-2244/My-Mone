@@ -14,7 +14,9 @@
 
    ========================================================= */
 
-const CACHE_NAME = "my-mone-simple-oc-v6";
+
+const CACHE_NAME = "my-mone-spending-calendar-v9";
+
 
 const APP_FILES = [
 
@@ -38,6 +40,8 @@ const APP_FILES = [
 
 ];
 
+
+
 self.addEventListener("install", event => {
 
     event.waitUntil(
@@ -60,9 +64,12 @@ self.addEventListener("install", event => {
 
     );
 
+
     self.skipWaiting();
 
 });
+
+
 
 self.addEventListener("activate", event => {
 
@@ -90,6 +97,8 @@ self.addEventListener("activate", event => {
 
 });
 
+
+
 function putInCache(request, response) {
 
     if (!response || response.status !== 200 || response.type !== "basic") {
@@ -98,25 +107,34 @@ function putInCache(request, response) {
 
     }
 
+
     const copy = response.clone();
+
 
     caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
 
 }
 
+
+
 self.addEventListener("fetch", event => {
 
     const request = event.request;
 
+
     if (request.method !== "GET") return;
 
+
     const url = new URL(request.url);
+
 
     /* Чіпаємо лише свій домен */
 
     if (url.origin !== self.location.origin) return;
 
+
     const isIcon = url.pathname.includes("/icons/");
+
 
     if (isIcon) {
 
@@ -138,9 +156,11 @@ self.addEventListener("fetch", event => {
 
         );
 
+
         return;
 
     }
+
 
     /* Network-first для сторінки, CSS, JS, manifest */
 
@@ -162,11 +182,13 @@ self.addEventListener("fetch", event => {
 
                     if (cached) return cached;
 
+
                     if (request.mode === "navigate") {
 
                         return caches.match("./index.html");
 
                     }
+
 
                     return Response.error();
 
@@ -177,4 +199,3 @@ self.addEventListener("fetch", event => {
     );
 
 });
-
