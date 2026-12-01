@@ -2034,157 +2034,7 @@ function getCategoryIcon(category, subcategory = "") {
    ========================================================= */
 
 
-/* Common example names are inserted using DOM text (no previous-name suggestions). */
-
-const expenseExamples = [
-
-    { icon: "🛒", name: "Продукти", value: "продукти" },
-
-    { icon: "🚕", name: "Таксі", value: "таксі" },
-
-    { icon: "☕", name: "Кава", value: "кава" },
-
-    { icon: "👕", name: "Футболка", value: "футболка" },
-
-    { icon: "🚬", name: "Стіки", value: "стіки" },
-
-    { icon: "🧊", name: "Холодильник", value: "холодильник" }
-
-];
-
 let expensePickerCategory = "";
-
-
-function createExpenseChip(label, value, icon = "") {
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-
-    button.className = "expense-preset-chip";
-
-    button.textContent = icon ? `${icon} ${label}` : label;
-
-    button.addEventListener("click", () => useExpenseExample(value));
-
-    return button;
-
-}
-
-
-function renderExpenseExamples() {
-
-    const presets = $("expense-presets");
-
-    if (presets) {
-
-        presets.replaceChildren(...expenseExamples.map(item =>
-
-            createExpenseChip(item.name, item.value, item.icon)
-
-        ));
-
-    }
-
-
-
-}
-
-
-function useExpenseExample(value) {
-
-    const input = $("expense-description");
-
-    if (!input) return;
-
-    input.value = value;
-
-    $("expense-category-select").value = "";
-
-    $("expense-category-picker").hidden = true;
-
-    $("expense-change-category")?.setAttribute("aria-expanded", "false");
-
-    onExpenseDescriptionInput();
-
-    if (!String($("expense-amount")?.value || "").trim()) {
-
-        $("expense-amount")?.focus();
-
-    } else {
-
-        input.focus();
-
-    }
-
-}
-
-
-function clearExpenseDescription() {
-
-    const input = $("expense-description");
-
-    if (!input) return;
-
-    input.value = "";
-
-    $("expense-category-select").value = "";
-
-    $("expense-category-picker").hidden = true;
-
-    onExpenseDescriptionInput();
-
-    input.focus();
-
-}
-
-
-/* Accept "200 таксі" as well as the ordinary two-field flow. */
-
-function onExpenseDescriptionInput() {
-
-    const input = $("expense-description");
-
-    const amountInput = $("expense-amount");
-
-    if (input && amountInput && !amountInput.value.trim()) {
-
-        const raw = input.value.trim();
-
-        const match = raw.match(/^(\d{1,7}(?:[.,]\d{1,2})?)\s*(?:грн|₴)?\s+(.{2,})$/i);
-
-        if (match && parseAmount(match[1]) > 0) {
-
-            amountInput.value = String(parseAmount(match[1]));
-
-            input.value = match[2].trim();
-
-            const hint = $("expense-smart-hint");
-
-            if (hint) {
-
-                hint.textContent = `✓ ${formatMoney(amountInput.value)} уже у полі суми`;
-
-                hint.classList.add("parsed");
-
-            }
-
-            updateInstallmentPreview();
-
-        }
-
-    }
-
-    if ($("expense-clear-description")) {
-
-        $("expense-clear-description").hidden = !input?.value;
-
-    }
-
-    predictExpense();
-
-}
-
 
 function toggleExpenseCategoryPicker(force) {
 
@@ -2202,7 +2052,7 @@ function toggleExpenseCategoryPicker(force) {
 
         const manual = parseCategoryValue($("expense-category-select")?.value);
 
-        const auto = detectCategoryOrDefault($("expense-description")?.value);
+        const auto = detectCategoryOrDefault(getOperationDraft().description);
 
         expensePickerCategory = manual?.category || auto.category || "Інше";
 
@@ -2284,7 +2134,7 @@ function chooseExpenseMainCategory(category) {
 
     expensePickerCategory = category;
 
-    const auto = detectCategoryOrDefault($("expense-description")?.value);
+    const auto = detectCategoryOrDefault(getOperationDraft().description);
 
     const subcategories = Object.keys(categories[category].subcategories);
 
@@ -2316,7 +2166,7 @@ function resetExpenseCategory() {
 
     if (select) select.value = "";
 
-    expensePickerCategory = detectCategoryOrDefault($("expense-description")?.value).category;
+    expensePickerCategory = detectCategoryOrDefault(getOperationDraft().description).category;
 
     renderExpenseCategoryPicker();
 
@@ -2327,9 +2177,7 @@ function resetExpenseCategory() {
 }
 
 
-function predictExpense() {
-
-    const description = ($("expense-description")?.value || "").trim();
+function predictExpense(description = getOperationDraft().description) {
 
     const prediction = $("expense-prediction");
 
@@ -2865,287 +2713,198 @@ function buildDateFromInput(value) {
 }
 
 
+const operationAmountPattern = /^(?<sign>[+−-])?\s*(?:(?<currencyBefore>₴|грн\.?)\s*)?(?<number>(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)(?:\s*(?<currencyAfter>₴|грн\.?))?$/iu;
+
+function parseOperationAmount(value) {
+    const invalid = { amount: 0, sign: "" };
+    const match = value.trim().match(operationAmountPattern);
+    if (!match) return invalid;
+
+    const { sign, currencyBefore, currencyAfter, number } = match.groups;
+    if (currencyBefore && currencyAfter) return invalid;
+
+    const [whole, fraction = ""] = number.replace(/\s/g, "").split(/[.,]/);
+    const cents = Number(whole + fraction.padEnd(2, "0"));
+    const amount = parseAmount(number);
+    if (!Number.isSafeInteger(cents) || cents <= 0 || Math.round(amount * 100) !== cents) {
+        return invalid;
+    }
+
+    return { amount, sign };
+}
+
+function inferOperationType(description) {
+    const text = normalizeText(description)
+        .replace(/(^|[^\p{L}\p{N}])з\s*(?:\/\s*)?п(?=$|[^\p{L}\p{N}])/gu, "$1зп")
+        .match(/[\p{L}\p{M}\p{N}]+/gu)?.join(" ") || "";
+
+    if (/^зароби(?:в|л[аи])(?: |$)/.test(text)) {
+        return "income";
+    }
+    if (/^(?:мені (?:повернули|переказали|заплатили|виплатили)|(?:повернув|повернула|повернули|переказав|переказала|переказали|заплатили|виплатили) мені)(?: |$)/.test(text)) {
+        return "income";
+    }
+
+    const receipt = /^(?:отримав|отримала|отримали|надійшов|надійшла|надійшли) /;
+    const label = text.replace(receipt, "").replace(/^(?:моя|моє|мій) /, "");
+    const payroll = /^(?:зп|зарплат[аиу]|зарплатн[яію]|заробітн[ау] плат[ау])(?: |$)/;
+    if (payroll.test(label)) {
+        const recipient = /(?:^| )(?:працівник(?:у|ові|ам)|працівниці|співробітник(?:у|ові|ам)|співробітниці|персоналу|команді|для (?:працівника|співробітника|персоналу|команди))(?: |$)/;
+        return recipient.test(label) && !receipt.test(text) ? "expense" : "income";
+    }
+    if (/^(?:доходи?|дохід|надходження|стипенді[яїю]|пенсі[яїю]|премі[яїю]|кешбек|дивіденди|гонорар|підробіток)(?: |$)/.test(label)) {
+        return "income";
+    }
+    if (receipt.test(text) && /^(?:гроші|кошти|переказ|оплату|виплату|повернення боргу|повернення коштів)(?: |$)/.test(label)) {
+        return "income";
+    }
+
+    return "expense";
+}
+
+function getOperationDraft() {
+    const { amount, sign } = parseOperationAmount($("operation-amount").value);
+    const description = $("operation-description").value.trim();
+    const override = $("operation-type").value;
+    const inferredType = sign ? (sign === "+" ? "income" : "expense") : inferOperationType(description);
+    return { amount, description, type: override === "auto" ? inferredType : override };
+}
+
 function openAddOperationModal() {
+    $("operation-amount").value = "";
+    $("operation-description").value = "";
+    $("operation-type").value = "auto";
+    $("operation-date").value = toDateInputValue(new Date());
+    $("operation-details").open = false;
+    $("expense-category-select").value = "";
+    $("expense-remember-rule").checked = true;
+    toggleExpenseCategoryPicker(false);
+    $("expense-installment").checked = false;
+    $("installment-term").value = "";
+    selectedInstallmentBank = "";
+    $("add-operation-modal").querySelectorAll(".bank-option.active").forEach(button => {
+        button.classList.remove("active");
+    });
+    toggleInstallmentFields();
+    updateOperationPreview();
     openModal("add-operation-modal");
 }
 
-function chooseOperationType(type) {
-    if (type === "expense") openExpenseModal();
-    else if (type === "income") openIncomeModal();
-    else return;
-    closeModal("add-operation-modal");
+function updateOperationPreview() {
+    const draft = getOperationDraft();
+    const hasDescription = Boolean(draft.description);
+    const isIncome = draft.type === "income";
+
+    $("operation-error").hidden = true;
+    $("operation-error").textContent = "";
+    $("operation-amount").removeAttribute("aria-invalid");
+    $("operation-description").removeAttribute("aria-invalid");
+    $("operation-preview").hidden = !hasDescription;
+    $("operation-preview").dataset.type = draft.type;
+    $("operation-preview-type").textContent = isIncome ? "Дохід" : "Витрата";
+    $("operation-preview-amount").textContent = draft.amount > 0 ? formatMoney(draft.amount) : "—";
+    $("operation-preview-description").textContent = draft.description;
+    $("operation-expense-options").hidden = !hasDescription || isIncome;
+    $("operation-submit").textContent = !hasDescription ? "Додати операцію"
+        : isIncome ? "Додати дохід" : "Додати витрату";
+
+    if (hasDescription && !isIncome) {
+        predictExpense(draft.description);
+        if ($("expense-installment").checked) updateInstallmentPreview(draft.amount);
+    }
 }
 
-function openExpenseModal() {
-
-    editingTransactionId = null;
-
-
-    if ($("expense-amount")) {
-
-        $("expense-amount").value = "";
-
-    }
-
-
-    if ($("expense-description")) {
-
-        $("expense-description").value = "";
-
-    }
-
-
-    if ($("expense-prediction")) {
-
-        $("expense-prediction").classList.remove("active");
-
-    }
-
-
-    if ($("expense-installment")) {
-
-        $("expense-installment").checked = false;
-
-    }
-
-
-    if ($("installment-term")) {
-
-        $("installment-term").value = "";
-
-    }
-
-
-    selectedInstallmentBank = "";
-
-
-    document.querySelectorAll(".bank-option").forEach(item => {
-
-        item.classList.remove("active");
-
-    });
-
-
-    if ($("expense-category-select")) {
-
-        $("expense-category-select").value = "";
-
-    }
-
-
-    if ($("expense-category-picker")) $("expense-category-picker").hidden = true;
-
-    if ($("expense-change-category")) $("expense-change-category").setAttribute("aria-expanded", "false");
-
-    if ($("expense-remember-rule")) $("expense-remember-rule").checked = true;
-
-    if ($("expense-clear-description")) $("expense-clear-description").hidden = true;
-
-    if ($("expense-smart-hint")) {
-
-        $("expense-smart-hint").innerHTML = 'Можна написати просто <strong>200 таксі</strong> в одному полі — суму заповнимо самі.';
-
-        $("expense-smart-hint").classList.remove("parsed");
-
-    }
-
-    renderExpenseExamples();
-
-    toggleInstallmentFields();
-
-    updateInstallmentPreview();
-
-    openModal("expense-modal");
-
+function showOperationInputError(inputId, message) {
+    const error = $("operation-error");
+    error.textContent = message;
+    error.hidden = false;
+    const input = $(inputId);
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
 }
-
 
 function rememberExpenseCategory(description) {
-
-    if (!$("expense-remember-rule")?.checked) return;
-
-    const manual = parseCategoryValue($("expense-category-select")?.value);
-
+    if (!$("expense-remember-rule").checked) return true;
+    const manual = parseCategoryValue($("expense-category-select").value);
     const auto = detectCategoryOrDefault(description);
-
-    if (manual && (manual.category !== auto.category || manual.subcategory !== auto.subcategory)) {
-
-        saveCustomRule(description, manual.category, manual.subcategory);
-
+    if (!manual || (manual.category === auto.category && manual.subcategory === auto.subcategory)) {
+        return true;
     }
 
+    const previousRules = customRules;
+    saveCustomRule(description, manual.category, manual.subcategory);
+    if (safeSet("myMoneRules", JSON.stringify(customRules))) return true;
+    customRules = previousRules;
+    return false;
 }
 
+function showOperationStorageError() {
+    const error = $("operation-error");
+    error.textContent = "Не вдалося зберегти дані на цьому пристрої.";
+    error.hidden = false;
+}
 
-/* =========================================================
+function storeNewOperationItem(items, key, item) {
+    items.push(item);
+    if (safeSet(key, JSON.stringify(items))) return true;
 
-   SAVE EXPENSE
+    items.pop();
+    showOperationStorageError();
+    return false;
+}
 
-   ========================================================= */
+function finishNewOperation(message, categoryRemembered = true) {
+    closeModal("add-operation-modal");
+    renderAll();
+    if (categoryRemembered) showToast("✓", message);
+    else showToast("⚠️", `${message}. Правило категорії не збережено.`);
+}
 
-
-function saveExpense() {
-
-    const amount = parseAmount($("expense-amount")?.value);
-
-    const description = ($("expense-description")?.value || "").trim();
-
+function saveOperation(event) {
+    event.preventDefault();
+    if (!$("add-operation-modal").classList.contains("active")) return;
+    const { amount, description, type } = getOperationDraft();
 
     if (amount <= 0) {
-
-        showToast("⚠️", "Введи суму витрати");
-
+        showOperationInputError("operation-amount", "Введи суму більшу за нуль. Наприклад, 200 або 200,50.");
         return;
-
     }
-
-
     if (!description) {
-
-        showToast("⚠️", "Опиши, на що витратив гроші");
-
+        showOperationInputError("operation-description", "Введи опис операції. Наприклад, таксі або зп.");
         return;
-
     }
 
-
-    const auto = detectCategoryOrDefault(description);
-
-    const manual = parseCategoryValue($("expense-category-select")?.value);
-
-    const detected = manual || auto;
-
-
-    const isInstallment = $("expense-installment")?.checked || false;
-
-
-    if (isInstallment) {
-
-        saveInstallmentPurchase(amount, description, detected);
-
+    const dateInput = $("operation-date");
+    if (!dateInput.validity.valid) {
+        $("operation-details").open = true;
+        dateInput.reportValidity();
         return;
-
     }
-
-
-    rememberExpenseCategory(description);
-
-
-    transactions.push({
-
+    const date = buildDateFromInput(dateInput.value);
+    const transaction = {
         id: generateId(),
-
-        type: "expense",
-
+        type,
         amount,
-
         description,
-
-        category: detected.category,
-
-        subcategory: detected.subcategory,
-
-        date: new Date().toISOString(),
-
+        date,
         createdAt: new Date().toISOString()
+    };
 
-    });
+    if (type === "expense") {
+        const category = parseCategoryValue($("expense-category-select").value) || detectCategoryOrDefault(description);
+        if ($("expense-installment").checked) {
+            saveInstallmentPurchase(amount, description, category, date);
+            return;
+        }
+        transaction.category = category.category;
+        transaction.subcategory = category.subcategory;
+    }
 
-
-    saveData();
-
-    closeModal("expense-modal");
-
-    renderAll();
-
-
-    showToast("✓", `${detected.category} → ${detected.subcategory}`);
-
+    if (!storeNewOperationItem(transactions, "myMoneTransactions", transaction)) return;
+    const remembered = type !== "expense" || rememberExpenseCategory(description);
+    const message = type === "income" ? "Дохід додано" : "Витрату додано";
+    finishNewOperation(`${message} · ${formatMoney(amount)}`, remembered);
 }
-
-
-/* =========================================================
-
-   INCOME
-
-   ========================================================= */
-
-
-function openIncomeModal() {
-
-    if ($("income-amount")) {
-
-        $("income-amount").value = "";
-
-    }
-
-
-    if ($("income-description")) {
-
-        $("income-description").value = "";
-
-    }
-
-
-    if ($("income-date")) {
-
-        $("income-date").value = toDateInputValue(new Date());
-
-    }
-
-
-    openModal("income-modal");
-
-}
-
-
-
-function saveIncome() {
-
-    const amount = parseAmount($("income-amount")?.value);
-
-    const description =
-
-        ($("income-description")?.value || "").trim() || "Дохід";
-
-
-    if (amount <= 0) {
-
-        showToast("⚠️", "Введи суму доходу");
-
-        return;
-
-    }
-
-
-    transactions.push({
-
-        id: generateId(),
-
-        type: "income",
-
-        amount,
-
-        description,
-
-        date: buildDateFromInput($("income-date")?.value),
-
-        createdAt: new Date().toISOString()
-
-    });
-
-
-    saveData();
-
-    closeModal("income-modal");
-
-    renderAll();
-
-
-    showToast("💰", `Додано ${formatMoney(amount)}`);
-
-}
-
 
 /* =========================================================
 
@@ -3226,158 +2985,132 @@ function selectInstallmentBank(bank) {
    ========================================================= */
 
 
-function updateInstallmentPreview() {
-
-    const amount = parseAmount($("expense-amount")?.value);
-
-    const term = Number($("installment-term")?.value || 0);
-
-
-    if ($("installment-monthly-payment")) {
-
-        $("installment-monthly-payment").textContent =
-
-            term >= 2 ? formatMoney(amount / term) : "—";
-
-    }
-
-
-    if ($("installment-preview")) {
-
-        $("installment-preview").style.display =
-
-            amount > 0 ? "flex" : "none";
-
-    }
-
+function installmentPaymentAmount(amount, term) {
+    return Math.round((amount / term) * 100) / 100;
 }
 
+function recordsFirstInstallmentPayment(bank) {
+    return Boolean(bank) && bank !== "pumb";
+}
 
-/* =========================================================
+function updateInstallmentPreview(amount = getOperationDraft().amount) {
+    const term = Number($("installment-term")?.value || 0);
+    const payment = term >= 2 ? installmentPaymentAmount(amount, term) : 0;
+    if ($("installment-monthly-payment")) {
+        $("installment-monthly-payment").textContent = payment > 0 ? formatMoney(payment) : "—";
+    }
+    if ($("installment-preview")) {
+        $("installment-preview").style.display = amount > 0 ? "flex" : "none";
+    }
 
-   SAVE INSTALLMENT
+    const note = $("installment-first-payment-note");
+    if (note) {
+        note.hidden = !selectedInstallmentBank || payment <= 0;
+        note.textContent = note.hidden ? "" : recordsFirstInstallmentPayment(selectedInstallmentBank)
+            ? `Перший платіж ${formatMoney(payment)} буде додано до витрат за датою покупки.`
+            : "Перший платіж можна відмітити в розділі «ОЧ» після оплати.";
+    }
+}
 
-   ========================================================= */
+function buildInstallmentPayment(installment, date) {
+    const payments = installment.payments || [];
+    const paidMonths = Number(installment.paidMonths || 0) + 1;
+    const usedNumbers = new Set(payments.map(payment => Number(payment.paymentNumber)));
+    let paymentNumber = paidMonths;
+    if (usedNumbers.has(paymentNumber)) {
+        paymentNumber = 1;
+        while (usedNumbers.has(paymentNumber)) paymentNumber += 1;
+    }
 
+    const amount = installment.monthlyPayment;
+    const payment = {
+        id: generateId(),
+        paymentNumber,
+        amount,
+        date,
+        monthKey: getMonthKey(parseDate(date))
+    };
+    const transaction = {
+        id: generateId(),
+        type: "expense",
+        amount,
+        description: `${installment.description} — платіж ${paymentNumber}/${installment.term}`,
+        category: installment.category,
+        subcategory: installment.subcategory,
+        installmentId: installment.id,
+        installmentPayment: true,
+        installmentPaymentNumber: paymentNumber,
+        date,
+        createdAt: new Date().toISOString()
+    };
+    return {
+        installment: { ...installment, paidMonths, payments: [...payments, payment] },
+        transaction
+    };
+}
 
-function saveInstallmentPurchase(
+function storeInstallmentPayment(nextInstallments, transaction) {
+    const nextTransactions = [...transactions, transaction];
+    const previousInstallments = JSON.stringify(installments);
+    const nextInstallmentsValue = JSON.stringify(nextInstallments);
+    const nextTransactionsValue = JSON.stringify(nextTransactions);
 
-    amount,
+    if (!safeSet("myMoneInstallments", nextInstallmentsValue)) return false;
+    if (!safeSet("myMoneTransactions", nextTransactionsValue)) {
+        safeSet("myMoneInstallments", previousInstallments);
+        return false;
+    }
 
-    description,
+    installments = nextInstallments;
+    transactions = nextTransactions;
+    return true;
+}
 
-    detected
-
-) {
-
-    const term = Number(
-
-        $("installment-term")?.value || 0
-
-    );
-
-
+function saveInstallmentPurchase(amount, description, detected, date) {
+    const term = Number($("installment-term")?.value || 0);
     if (!selectedInstallmentBank) {
-
-        showToast(
-
-            "⚠️",
-
-            "Обери банк"
-
-        );
-
-
+        showToast("⚠️", "Обери банк");
         return;
-
     }
-
-
-    if (term < 2 || term > 24) {
-
-        showToast(
-
-            "⚠️",
-
-            "Обери термін оплати"
-
-        );
-
-
+    if (!Number.isInteger(term) || term < 2 || term > 24) {
+        showToast("⚠️", "Обери термін оплати");
         return;
-
     }
-
-
-    const monthlyPayment =
-
-        Math.round(
-
-            (amount / term) * 100
-
-        ) / 100;
-
+    const monthlyPayment = installmentPaymentAmount(amount, term);
+    if (monthlyPayment <= 0) {
+        showOperationInputError("operation-amount", "Сума замала для обраної кількості платежів.");
+        return;
+    }
 
     const installment = {
-
         id: generateId(),
-
-
         amount,
-
         description,
-
-
         category: detected.category,
-
         subcategory: detected.subcategory,
-
-
         bank: selectedInstallmentBank,
-
-
         term,
-
         monthlyPayment,
-
-
         paidMonths: 0,
-
-
-        startDate: new Date().toISOString(),
-
-
+        startDate: date,
         payments: []
-
     };
 
+    let message = `ОЧ створено · ${formatMoney(monthlyPayment)}/міс.`;
+    if (recordsFirstInstallmentPayment(installment.bank)) {
+        const first = buildInstallmentPayment(installment, date);
+        if (!storeInstallmentPayment([...installments, first.installment], first.transaction)) {
+            showOperationStorageError();
+            return;
+        }
+        message = `Перший платіж додано до витрат · ${formatMoney(monthlyPayment)}`;
+    } else if (!storeNewOperationItem(installments, "myMoneInstallments", installment)) {
+        return;
+    }
 
-    rememberExpenseCategory(description);
-
-
-    installments.push(installment);
-
-
-    saveData();
-
-
-    closeModal("expense-modal");
-
-
-    renderAll();
-
-
-    showToast(
-
-        "✓",
-
-        `ОЧ створено: ${formatMoney(monthlyPayment)}/міс.`
-
-    );
-
+    const remembered = rememberExpenseCategory(description);
+    finishNewOperation(message, remembered);
 }
-
-
 
 /* =========================================================
 
@@ -3921,103 +3654,15 @@ function payInstallment(id) {
     }
 
 
-    const paymentNumber =
-
-        Number(installment.paidMonths || 0) + 1;
-
-
-    if (!installment.payments) {
-
-        installment.payments = [];
-
+    const next = buildInstallmentPayment(installment, now.toISOString());
+    const nextInstallments = installments.map(item => item === installment ? next.installment : item);
+    if (!storeInstallmentPayment(nextInstallments, next.transaction)) {
+        showToast("⚠️", "Не вдалося зберегти дані на цьому пристрої");
+        return;
     }
 
-
-    installment.payments.push({
-
-        id: generateId(),
-
-        paymentNumber,
-
-        amount: installment.monthlyPayment,
-
-        date: now.toISOString(),
-
-        monthKey
-
-    });
-
-
-    installment.paidMonths = paymentNumber;
-
-
-    /*
-
-       ВАЖЛИВО:
-
-       Тут ми НЕ записуємо всю покупку amount.
-
-       Витратою стає лише фактично оплачений
-
-       місячний платіж.
-
-    */
-
-
-    transactions.push({
-
-        id: generateId(),
-
-
-        type: "expense",
-
-
-        amount: installment.monthlyPayment,
-
-
-        description:
-
-            `${installment.description} — платіж ${paymentNumber}/${installment.term}`,
-
-
-        category: installment.category,
-
-        subcategory: installment.subcategory,
-
-
-        installmentId: installment.id,
-
-
-        installmentPayment: true,
-
-
-        installmentPaymentNumber:
-
-            paymentNumber,
-
-
-        date: now.toISOString(),
-
-
-        createdAt: now.toISOString()
-
-    });
-
-
-    saveData();
-
-
     renderAll();
-
-
-    showToast(
-
-        "✓",
-
-        `Платіж ${paymentNumber}/${installment.term} оплачено`
-
-    );
-
+    showToast("✓", `Платіж ${next.transaction.installmentPaymentNumber}/${installment.term} оплачено`);
 }
 
 
@@ -5083,7 +4728,6 @@ function renderAnalytics() {
             count: "analytics-month-description"
         });
         renderAnalyticsCategories(current.expenses);
-        renderAnalyticsCategoryDetails(current.expenses);
         renderAnalyticsInsights(current.expenses);
         renderTopSubcategories(current.expenses);
         renderSavingPotential(current.expenses);
@@ -5333,6 +4977,7 @@ function renderAnalyticsInsights(expenses) {
 function renderAnalyticsCategories(expenses) {
     const container = $("analytics-categories");
     if (!expenses.length) {
+        selectedAnalyticsCategory = null;
         container.innerHTML = '<p class="analytics-empty">За цей місяць витрат ще немає.</p>';
         return;
     }
@@ -5341,23 +4986,40 @@ function renderAnalyticsCategories(expenses) {
     const categoryTotals = new Map();
     expenses.forEach(item => {
         const category = item.category || "Інше";
-        if (!categoryTotals.has(category)) categoryTotals.set(category, { amount: 0, count: 0 });
+        const subcategory = item.subcategory || "Інше";
+        const amount = Number(item.amount || 0);
+        if (!categoryTotals.has(category)) {
+            categoryTotals.set(category, { amount: 0, count: 0, subcategories: new Map() });
+        }
         const entry = categoryTotals.get(category);
-        entry.amount += item.amount;
+        entry.amount += amount;
         entry.count += 1;
+        entry.subcategories.set(subcategory, (entry.subcategories.get(subcategory) || 0) + amount);
     });
 
-    container.replaceChildren(...[...categoryTotals]
+    if (!categoryTotals.has(selectedAnalyticsCategory)) selectedAnalyticsCategory = null;
+
+    const rows = [...categoryTotals]
         .sort((a, b) => b[1].amount - a[1].amount)
-        .map(([category, { amount, count }]) => {
-            const share = amount / total;
+        .map(([category, { amount, count, subcategories }], index) => {
+            const share = total > 0 ? amount / total : 0;
+            const item = document.createElement("div");
+            item.className = "analytics-category-item";
+
+            const panel = document.createElement("div");
+            panel.id = `analytics-category-${index}-details`;
+            panel.className = "analytics-category-panel category-details";
+            panel.innerHTML = renderAnalyticsSubcategories(category, subcategories);
+
             const button = document.createElement("button");
             button.type = "button";
             button.className = "category-card";
             button.dataset.category = category;
-            button.setAttribute("aria-controls", "analytics-category-details");
-            button.setAttribute("aria-pressed", String(category === selectedAnalyticsCategory));
-            button.addEventListener("click", () => selectAnalyticsCategory(category));
+            button.setAttribute("aria-controls", panel.id);
+            button.addEventListener("click", () => {
+                selectedAnalyticsCategory = selectedAnalyticsCategory === category ? null : category;
+                updateCategoryPanels();
+            });
             button.innerHTML = `
                 <span class="category-main">
                     <span class="category-icon" aria-hidden="true">${categories[category]?.icon || "💰"}</span>
@@ -5369,195 +5031,42 @@ function renderAnalyticsCategories(expenses) {
                         <span class="category-amount">${formatMoney(amount)}</span>
                         <span class="category-percent">${analyticsPercent.format(share)}</span>
                     </span>
+                    <span class="category-expand-indicator" aria-hidden="true"></span>
                 </span>
                 <span class="category-share-track" aria-hidden="true">
                     <span class="category-share-fill" style="width:${share * 100}%"></span>
                 </span>
             `;
-            return button;
-        }));
-}
+            item.replaceChildren(button, panel);
+            return { category, item, button, panel };
+        });
 
-/* =========================================================
-
-   CATEGORY DETAILS
-
-   ========================================================= */
-
-
-function selectAnalyticsCategory(category) {
-    selectedAnalyticsCategory = selectedAnalyticsCategory === category ? null : category;
-    $("analytics-categories").querySelectorAll("button").forEach(button => {
-        button.setAttribute("aria-pressed", String(button.dataset.category === selectedAnalyticsCategory));
-    });
-    renderAnalyticsCategoryDetails(getMonthExpenses(analyticsDate));
-    if (selectedAnalyticsCategory) {
-        $("analytics-category-details").scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-            block: "nearest"
+    function updateCategoryPanels() {
+        rows.forEach(({ category, button, panel }) => {
+            const expanded = category === selectedAnalyticsCategory;
+            button.setAttribute("aria-expanded", String(expanded));
+            panel.hidden = !expanded;
         });
     }
+
+    updateCategoryPanels();
+    container.replaceChildren(...rows.map(row => row.item));
 }
 
-function renderAnalyticsCategoryDetails(expenses) {
-    const container = $("analytics-category-details");
-    if (!selectedAnalyticsCategory) {
-        container.innerHTML = "";
-        return;
-    }
-
-    const filtered =
-
-        expenses.filter(
-
-            item =>
-
-                item.category ===
-
-                selectedAnalyticsCategory
-
-        );
-
-
-    if (!filtered.length) {
-
-        container.innerHTML = "";
-
-        return;
-
-    }
-
-
-    const total =
-
-        filtered.reduce(
-
-            (sum, item) =>
-
-                sum + Number(item.amount || 0),
-
-            0
-
-        );
-
-
-    const subcategories = {};
-
-
-    filtered.forEach(item => {
-
-        const sub =
-
-            item.subcategory || "Інше";
-
-
-        subcategories[sub] =
-
-            (subcategories[sub] || 0) +
-
-            Number(item.amount || 0);
-
-    });
-
-
-    const icon =
-
-        categories[
-
-            selectedAnalyticsCategory
-
-        ]?.icon || "💰";
-
-
-    container.innerHTML = `
-
-        <div class="section-header">
-
-            <div class="section-title">
-
-                ${icon}
-
-                ${escapeHTML(
-
-                    selectedAnalyticsCategory
-
-                )}
-
+function renderAnalyticsSubcategories(category, subcategories) {
+    return [...subcategories]
+        .sort((a, b) => b[1] - a[1])
+        .map(([subcategory, amount]) => `
+            <div class="subcategory-card">
+                <div class="subcategory-left">
+                    <div class="subcategory-icon" aria-hidden="true">${getCategoryIcon(category, subcategory)}</div>
+                    <div class="subcategory-name">${escapeHTML(subcategory)}</div>
+                </div>
+                <div class="subcategory-amount">${formatMoney(amount)}</div>
             </div>
-
-
-            <div class="section-action">
-
-                ${formatMoney(total)}
-
-            </div>
-
-        </div>
-
-
-        <div class="category-details">
-
-
-            ${Object.entries(subcategories)
-
-                .sort((a, b) => b[1] - a[1])
-
-                .map(([subcategory, amount]) => `
-
-                    <div class="subcategory-card">
-
-
-                        <div class="subcategory-left">
-
-
-                            <div class="subcategory-icon">
-
-                                ${getCategoryIcon(
-
-                                    selectedAnalyticsCategory,
-
-                                    subcategory
-
-                                )}
-
-                            </div>
-
-
-                            <div class="subcategory-name">
-
-                                ${escapeHTML(
-
-                                    subcategory
-
-                                )}
-
-                            </div>
-
-
-                        </div>
-
-
-                        <div class="subcategory-amount">
-
-                            ${formatMoney(amount)}
-
-                        </div>
-
-
-                    </div>
-
-                `)
-
-                .join("")}
-
-
-        </div>
-
-    `;
-
+        `)
+        .join("");
 }
-
-
 
 /* =========================================================
 
@@ -5567,48 +5076,54 @@ function renderAnalyticsCategoryDetails(expenses) {
 
 
 const spendingDateFormat = new Intl.DateTimeFormat("uk-UA", { day: "numeric", month: "long" });
+const spendingDayHeadingFormat = new Intl.DateTimeFormat("uk-UA", {
+    day: "numeric", month: "long", year: "numeric"
+});
+const spendingWeekdayFormat = new Intl.DateTimeFormat("uk-UA", { weekday: "short" });
 const calendarAmountFormat = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 });
 const compactCalendarAmountFormat = new Intl.NumberFormat("uk-UA", {
     notation: "compact",
     maximumFractionDigits: 1
 });
 
-function getDailyExpenses(date, expenses) {
+function getDailyExpenseTotals(date, expenses) {
     const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-    const days = Array.from({ length: daysInMonth }, () => ({ total: 0, expenses: [] }));
-
+    const totals = Array(daysInMonth).fill(0);
     expenses.forEach(expense => {
-        const day = days[parseDate(expense.date).getDate() - 1];
-        day.total += Number(expense.amount);
-        day.expenses.push(expense);
+        const index = parseDate(expense.date).getDate() - 1;
+        totals[index] += Number(expense.amount);
     });
+    return totals;
+}
 
-    return days;
+function formatChartDayTotal(total) {
+    return total === null ? "Такого дня немає" : formatMoney(total);
 }
 
 function renderSpendingTimeline(expenses) {
-    const previousDate = monthStartingAt(analyticsDate, -1);
-    const currentMonth = formatAnalyticsMonth(analyticsDate);
-    const previousMonth = formatAnalyticsMonth(previousDate);
-    const current = getDailyExpenses(analyticsDate, expenses);
-    const previous = getDailyExpenses(previousDate, getMonthExpenses(previousDate));
-    const days = current.map((entry, index) => ({
-        ...entry,
+    const series = ["current", "previous", "earlier"].map((key, index) => {
+        const month = monthStartingAt(analyticsDate, -index);
+        const label = formatAnalyticsMonth(month);
+        const totals = getDailyExpenseTotals(month, index === 0 ? expenses : getMonthExpenses(month));
+        $(`expense-chart-${key}-legend`).textContent = label;
+        return { key, label, totals };
+    });
+    const days = series[0].totals.map((total, index) => ({
+        total,
         day: index + 1,
         date: new Date(analyticsDate.getFullYear(), analyticsDate.getMonth(), index + 1),
-        previousTotal: previous[index]?.total
+        chartTotals: series.map(period => period.totals[index] ?? null)
     }));
-
-    $("expense-chart-current-legend").textContent = currentMonth;
-    $("expense-chart-previous-legend").textContent = previousMonth;
-    $("spending-calendar-month").textContent = currentMonth;
+    $("spending-calendar-month").textContent = series[0].label;
 
     const chart = $("analytics-daily-chart");
     const calendar = $("spending-calendar-days");
-    const chartButtons = renderDailyChart(chart, days, currentMonth, previousMonth);
-    const calendarButtons = renderSpendingCalendar(calendar, days);
+    const chartButtons = renderDailyChart(chart, days, series);
+    const now = new Date();
+    const today = monthStartingAt(now).getTime() === analyticsDate.getTime() ? now.getDate() : 0;
+    const calendarButtons = renderSpendingCalendar(calendar, days, today);
 
-    function showDay(day) {
+    function showDay(day, center = false) {
         const entry = days[day - 1];
         [chartButtons, calendarButtons].forEach(buttons => {
             buttons.forEach((button, index) => {
@@ -5619,19 +5134,13 @@ function renderSpendingTimeline(expenses) {
         });
 
         const date = spendingDateFormat.format(entry.date);
-        const currentAmount = formatMoney(entry.total);
-        const previousAmount = entry.previousTotal === undefined
-            ? "Такого дня немає"
-            : formatMoney(entry.previousTotal);
-        $("analytics-daily-detail").innerHTML = `
-            <strong>${date}</strong>
-            <span class="cashflow-current">${currentMonth} · ${currentAmount}</span>
-            <span class="cashflow-previous">${previousMonth} · ${previousAmount}</span>
-        `;
-
-        $("spending-calendar-day-heading").textContent = date;
-        $("spending-calendar-day-total").textContent = currentAmount;
-        renderCalendarDayExpenses(entry.expenses);
+        const chartAmounts = series.map((period, index) =>
+            `<span class="cashflow-${period.key}">${period.label} · ${formatChartDayTotal(entry.chartTotals[index])}</span>`
+        );
+        $("analytics-daily-detail").innerHTML = `<strong>${date}</strong>${chartAmounts.join("")}`;
+        $("spending-calendar-day-heading").textContent = spendingDayHeadingFormat.format(entry.date);
+        $("spending-calendar-day-total").textContent = formatMoney(entry.total);
+        revealSpendingCalendarDay(calendar, calendarButtons[day - 1], center);
     }
 
     function selectDay(day) {
@@ -5649,47 +5158,47 @@ function renderSpendingTimeline(expenses) {
             const day = Number(event.target.closest("button[data-spending-day]")?.dataset.spendingDay);
             if (!day) return;
 
-            const offsets = container === calendar
-                ? { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
-                : { ArrowLeft: -1, ArrowRight: 1 };
             let nextDay;
             if (event.key === "Home") nextDay = 1;
             else if (event.key === "End") nextDay = days.length;
-            else if (typeof offsets[event.key] === "number") nextDay = day + offsets[event.key];
+            else if (event.key === "ArrowLeft") nextDay = day - 1;
+            else if (event.key === "ArrowRight") nextDay = day + 1;
             else return;
 
             event.preventDefault();
             if (nextDay < 1 || nextDay > days.length) return;
             selectDay(nextDay);
-            buttons[nextDay - 1].focus();
+            buttons[nextDay - 1].focus({ preventScroll: true });
         };
     });
 
-    const lastExpenseDay = days.reduce((last, entry) => entry.expenses.length ? entry.day : last, 0);
-    const now = new Date();
-    const today = monthStartingAt(now).getTime() === analyticsDate.getTime() ? now.getDate() : 1;
-    showDay(selectedAnalyticsDay ?? (lastExpenseDay || today));
+    const lastExpenseDay = days.reduce((last, entry) => entry.total > 0 ? entry.day : last, 0);
+    showDay(selectedAnalyticsDay ?? (today || lastExpenseDay || 1), true);
 }
 
-function renderDailyChart(chart, days, currentMonth, previousMonth) {
+function renderDailyChart(chart, days, series) {
     chart.style.setProperty("--cashflow-days", days.length);
-    const max = Math.max(...days.flatMap(entry => [entry.total, entry.previousTotal ?? 0])) || 1;
+    const max = Math.max(...days.flatMap(entry => entry.chartTotals)) || 1;
 
     const buttons = days.map(entry => {
         const button = document.createElement("button");
         const date = spendingDateFormat.format(entry.date);
-        const prior = entry.previousTotal === undefined ? "такого дня немає" : formatMoney(entry.previousTotal);
         const label = [1, 5, 10, 15, 20, 25, days.length].includes(entry.day) ? entry.day : "";
+        const values = series.map((period, index) =>
+            `${period.label} ${formatChartDayTotal(entry.chartTotals[index])}`
+        );
+        const bars = series.map((period, index) => {
+            const amount = entry.chartTotals[index] ?? 0;
+            const state = amount > 0 ? "" : " is-empty";
+            return `<span class="cashflow-bar is-${period.key}${state}" style="height:${amount / max * 100}%"></span>`;
+        });
 
         button.type = "button";
         button.className = "cashflow-day";
         button.dataset.spendingDay = entry.day;
-        button.setAttribute("aria-label", `${date} · ${currentMonth} ${formatMoney(entry.total)} · ${previousMonth} ${prior}`);
+        button.setAttribute("aria-label", [date, ...values].join(" · "));
         button.innerHTML = `
-            <span class="cashflow-bars" aria-hidden="true">
-                <span class="cashflow-bar is-current" style="height:${entry.total / max * 100}%" ${entry.total ? "" : "hidden"}></span>
-                <span class="cashflow-bar is-previous" style="height:${(entry.previousTotal ?? 0) / max * 100}%" ${entry.previousTotal ? "" : "hidden"}></span>
-            </span>
+            <span class="cashflow-bars" aria-hidden="true">${bars.join("")}</span>
             <span class="cashflow-day-label" aria-hidden="true">${label}</span>
         `;
         return button;
@@ -5698,16 +5207,16 @@ function renderDailyChart(chart, days, currentMonth, previousMonth) {
     return buttons;
 }
 
-function renderSpendingCalendar(calendar, days) {
-    const firstWeekday = (days[0].date.getDay() + 6) % 7;
-    const now = new Date();
-    const today = isSameMonth(now, analyticsDate.getFullYear(), analyticsDate.getMonth()) ? now.getDate() : 0;
-    const spacers = Array.from({ length: firstWeekday }, () => {
-        const spacer = document.createElement("span");
-        spacer.className = "spending-calendar-spacer";
-        spacer.setAttribute("aria-hidden", "true");
-        return spacer;
-    });
+function revealSpendingCalendarDay(calendar, button, center) {
+    if (!calendar.clientWidth) return;
+    const strip = calendar.getBoundingClientRect();
+    const day = button.getBoundingClientRect();
+    if (center) calendar.scrollLeft += day.left - strip.left - (strip.width - day.width) / 2;
+    else if (day.left < strip.left) calendar.scrollLeft += day.left - strip.left;
+    else if (day.right > strip.right) calendar.scrollLeft += day.right - strip.right;
+}
+
+function renderSpendingCalendar(calendar, days, today) {
     const buttons = days.map(entry => {
         const button = document.createElement("button");
         const exact = formatMoney(entry.total);
@@ -5717,41 +5226,21 @@ function renderSpendingCalendar(calendar, days) {
 
         button.type = "button";
         button.className = "spending-calendar-day";
-        button.classList.toggle("has-expenses", entry.expenses.length > 0);
+        button.classList.toggle("has-expenses", entry.total > 0);
         button.dataset.spendingDay = entry.day;
         button.setAttribute("aria-label", label);
+        button.setAttribute("aria-controls", "spending-day-total-summary");
         button.title = label;
         if (entry.day === today) button.setAttribute("aria-current", "date");
         button.innerHTML = `
+            <span class="spending-calendar-weekday">${spendingWeekdayFormat.format(entry.date)}</span>
             <span class="spending-calendar-date">${entry.day}</span>
             <span class="spending-calendar-amount">${display}</span>
         `;
         return button;
     });
-    calendar.replaceChildren(...spacers, ...buttons);
+    calendar.replaceChildren(...buttons);
     return buttons;
-}
-
-function renderCalendarDayExpenses(expenses) {
-    const list = $("spending-calendar-transactions");
-    if (!expenses.length) {
-        list.innerHTML = '<p class="analytics-empty">За цей день витрат немає.</p>';
-        return;
-    }
-    list.innerHTML = [...expenses]
-        .sort((a, b) => parseDate(b.date) - parseDate(a.date))
-        .map(transactionHTML)
-        .join("");
-    list.querySelectorAll(".transaction-card").forEach(card => {
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.addEventListener("keydown", event => {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                card.click();
-            }
-        });
-    });
 }
 
 /* =========================================================
@@ -7631,22 +7120,26 @@ function clearAllData() {
    ========================================================= */
 
 
-const operationModalFocus = {
-    "add-operation-modal": "add-expense-option",
-    "expense-modal": "expense-amount",
-    "income-modal": "income-amount"
+const modalInitialFocus = {
+    "add-operation-modal": "operation-amount"
 };
+
+function getModalInitialFocus(modal) {
+    const focusId = modalInitialFocus[modal?.id];
+    return focusId ? $(focusId) : null;
+}
 
 function openModal(id) {
     const modal = $(id);
     if (!modal) return;
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
-    if (operationModalFocus[id]) {
-        modal.inert = false;
+    modal.inert = false;
+    const initialFocus = getModalInitialFocus(modal);
+    if (initialFocus) {
         $("app").inert = true;
         modal.querySelector(".modal-content").scrollTop = 0;
-        $(operationModalFocus[id]).focus({ preventScroll: true });
+        initialFocus.focus({ preventScroll: true });
     }
 }
 
@@ -7654,13 +7147,14 @@ function closeModal(id) {
     const modal = $(id);
     if (!modal) return;
     modal.classList.remove("active");
-    if (operationModalFocus[id]) {
+    const managesFocus = Boolean(getModalInitialFocus(modal));
+    if (managesFocus) {
         if (modal.contains(document.activeElement)) document.activeElement.blur();
         modal.inert = true;
     }
     if (!document.querySelector(".modal.active")) {
         document.body.style.overflow = "";
-        if (operationModalFocus[id]) {
+        if (managesFocus) {
             $("app").inert = false;
             restoreAddOperationFocus();
         }
@@ -7669,6 +7163,7 @@ function closeModal(id) {
 
 function restoreAddOperationFocus() {
     const button = $("add-operation-button");
+    if (!button) return;
     const deadline = performance.now() + 1000;
 
     function focusWhenVisible() {
@@ -7845,9 +7340,13 @@ document.addEventListener("keydown", event => {
     }
 
     const modal = openModals[openModals.length - 1];
-    if (event.key !== "Tab" || !operationModalFocus[modal?.id]) return;
-    const focusable = [...modal.querySelectorAll("button, input, select, textarea, [href]")]
-        .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+    if (event.key !== "Tab" || !getModalInitialFocus(modal)) return;
+    const focusable = [...modal.querySelectorAll("button, input, select, textarea, summary, [href], [tabindex]")]
+        .filter(element => {
+            const closed = element.closest("details:not([open])");
+            return !element.disabled && element.tabIndex >= 0 && element.getClientRects().length
+                && (!closed || element === closed.querySelector("summary"));
+        });
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -7858,24 +7357,6 @@ document.addEventListener("keydown", event => {
         first?.focus();
     }
 });
-
-/* =========================================================
-
-   INPUT EVENTS
-
-   ========================================================= */
-
-
-document.addEventListener("input", event => {
-
-    if (event.target.id === "expense-amount") {
-
-        updateInstallmentPreview();
-
-    }
-
-});
-
 
 /* =========================================================
 
@@ -8201,7 +7682,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         "home-transactions", "transactions-list", "analytics-insights",
 
-        "analytics-categories", "analytics-category-details",
+        "analytics-categories",
 
         "analytics-subcategories", "analytics-saving-potential",
 
@@ -8574,6 +8055,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const vv = window.visualViewport;
 
         const visibleHeight = vv ? vv.height : window.innerHeight;
+        const operationModal = document.querySelector("#add-operation-modal.active");
+        if (operationModal && vv) {
+            operationModal.style.setProperty("--operation-viewport-top", `${vv.offsetTop}px`);
+            operationModal.style.setProperty("--operation-viewport-height", `${visibleHeight}px`);
+        }
 
         const editing = isTouchDevice() && isTextField(document.activeElement);
 
@@ -8642,6 +8128,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "resize", updateDockVisibility, { passive: true }
 
     );
+    window.visualViewport?.addEventListener("scroll", updateDockVisibility, { passive: true });
 
     window.addEventListener("resize", () => {
 

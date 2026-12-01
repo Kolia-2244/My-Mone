@@ -54,6 +54,8 @@
 
     <title>My Mone</title>
 
+    <script src="theme.js"></script>
+
 
     <link rel="manifest" href="manifest.json">
 
@@ -77,6 +79,8 @@
         href="style.css"
 
     >
+
+    <link rel="stylesheet" href="themes.css">
 
 </head>
 
@@ -255,10 +259,11 @@
                         <ul class="cashflow-legend" aria-label="Місяці на графіку">
                             <li id="expense-chart-current-legend" class="cashflow-current"></li>
                             <li id="expense-chart-previous-legend" class="cashflow-previous"></li>
+                            <li id="expense-chart-earlier-legend" class="cashflow-earlier"></li>
                         </ul>
                     </div>
                     <div id="analytics-daily-chart" class="cashflow-chart" role="group" aria-labelledby="cashflow-title"></div>
-                    <p id="analytics-daily-detail" class="cashflow-detail" role="status"></p>
+                    <p id="analytics-daily-detail" class="cashflow-detail"></p>
                 </div>
 
                 <section class="card spending-calendar" aria-labelledby="spending-calendar-title">
@@ -270,15 +275,14 @@
                             <button type="button" class="month-arrow" onclick="changeAnalyticsMonth(1)" aria-label="Наступний місяць календаря">›</button>
                         </div>
                     </div>
-                    <div class="spending-calendar-weekdays" aria-hidden="true">
-                        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span>
-                    </div>
                     <div id="spending-calendar-days" class="spending-calendar-days" role="group" aria-label="Дні місяця"></div>
-                    <div class="spending-calendar-selection" aria-live="polite" aria-atomic="true">
-                        <h4 id="spending-calendar-day-heading"></h4>
-                        <p id="spending-calendar-day-total"></p>
+                    <div id="spending-day-total-summary" class="spending-day-total" aria-live="polite" aria-atomic="true">
+                        <strong id="spending-calendar-day-heading" class="spending-day-date"></strong>
+                        <div class="spending-day-spent">
+                            <span>Витрачено за день</span>
+                            <strong id="spending-calendar-day-total">0 ₴</strong>
+                        </div>
                     </div>
-                    <div id="spending-calendar-transactions" class="transactions-list" role="group" aria-labelledby="spending-calendar-day-heading"></div>
                 </section>
 
                 <div class="analytics-mode-selector" role="group" aria-label="Розділ аналітики">
@@ -307,7 +311,6 @@
                     </div>
                     <h3 class="section-title analytics-panel-title">Категорії витрат</h3>
                     <div id="analytics-categories" class="analytics-categories"></div>
-                    <div id="analytics-category-details" class="category-details"></div>
 
                     <details class="card analytics-more">
                         <summary>Деталі витрат</summary>
@@ -1350,6 +1353,151 @@
 
 
 
+            <section class="settings-group theme-settings" aria-labelledby="theme-settings-title">
+                <h2 id="theme-settings-title" class="section-title">Оформлення</h2>
+                <fieldset class="theme-picker" aria-labelledby="theme-settings-title">
+                    <div class="theme-grid">
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="system" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                                <span class="theme-preview-layer theme-preview-light">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="system">
+                                <span>Системна</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="classic" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="classic" checked>
+                                <span>Класична</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="graphite" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="graphite">
+                                <span>Графіт</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="ocean" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="ocean">
+                                <span>Океан</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="forest" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="forest">
+                                <span>Ліс</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="plum" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="plum">
+                                <span>Слива</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="contrast" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="contrast">
+                                <span>Контрастна</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="light" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="light">
+                                <span>Світла</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="sand" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="sand">
+                                <span>Пісок</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <span class="theme-preview" data-palette="lavender" aria-hidden="true">
+                                <span class="theme-preview-layer">
+                                    <span class="theme-preview-heading"></span>
+                                    <span class="theme-preview-balance"></span>
+                                    <span class="theme-preview-dock"></span>
+                                </span>
+                            </span>
+                            <span class="theme-option-caption">
+                                <input type="radio" name="app-theme" value="lavender">
+                                <span>Лаванда</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p id="theme-save-status" class="theme-save-status" role="status" hidden></p>
+            </section>
+
+
             <!-- DATA -->
 
 
@@ -1635,629 +1783,151 @@
             <h2 id="add-operation-title">Додати операцію</h2>
             <button type="button" class="modal-close" onclick="closeModal('add-operation-modal')" aria-label="Закрити">×</button>
         </div>
-        <div class="modal-body operation-options">
-            <button type="button" id="add-expense-option" class="operation-option operation-option-expense" onclick="chooseOperationType('expense')">
-                <span class="operation-option-icon" aria-hidden="true">−</span>
-                <span>Витрата</span>
-            </button>
-            <button type="button" class="operation-option operation-option-income" onclick="chooseOperationType('income')">
-                <span class="operation-option-icon" aria-hidden="true">+</span>
-                <span>Дохід</span>
-            </button>
-            <button type="button" class="secondary-button operation-option-cancel" onclick="closeModal('add-operation-modal')">Скасувати</button>
-        </div>
-    </div>
-</div>
-
-<!-- =========================================================
-
-     EXPENSE MODAL
-
-========================================================= -->
-
-
-<div
-
-    id="expense-modal"
-
-    class="modal"
-
->
-
-
-    <div
-
-        class="modal-backdrop"
-
-        onclick="closeModal('expense-modal')"
-
-    ></div>
-
-
-
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
-
-
-        <div class="modal-handle"></div>
-
-
-
-        <div class="modal-header">
-
-
-            <h2 id="expense-modal-title">
-
-                Нова витрата
-
-            </h2>
-
-
-            <button
-
-                type="button"
-                class="modal-close"
-                aria-label="Закрити"
-
-                onclick="closeModal('expense-modal')"
-
-            >
-
-                ×
-
-            </button>
-
-
-        </div>
-
-
-
-        <div class="modal-body">
-
-
-
-            <!-- Швидке додавання: два поля + зрозумілі підказки -->
-
-            <div class="expense-welcome">
-
-                <span class="expense-welcome-icon" aria-hidden="true">✨</span>
-
+        <form id="operation-form" class="modal-body operation-form" onsubmit="saveOperation(event)" novalidate>
+            <div class="operation-fields">
                 <div>
-
-                    <strong>Витрата за кілька секунд</strong>
-
-                    <p>Вкажи суму та назву — категорію підберемо автоматично.</p>
-
-                </div>
-
-            </div>
-
-
-            <label class="expense-field-label" for="expense-amount">
-
-                <span class="expense-step">1</span> Скільки витратили?
-
-            </label>
-
-            <div class="amount-input-wrapper expense-amount-field">
-
-                <input
-
-                    id="expense-amount"
-
-                    type="text"
-
-                    inputmode="decimal"
-
-                    autocomplete="off"
-
-                    placeholder="0"
-
-                    aria-label="Сума витрати у гривнях"
-
-                >
-
-                <span>₴</span>
-
-            </div>
-
-
-            <label class="expense-field-label" for="expense-description">
-
-                <span class="expense-step">2</span> На що пішли гроші?
-
-            </label>
-
-            <div class="expense-description-field">
-
-                <input
-
-                    id="expense-description"
-
-                    class="form-input"
-
-                    type="text"
-
-                    placeholder="Наприклад: таксі або 200 таксі"
-
-                    autocomplete="off"
-
-                    maxlength="140"
-
-                    oninput="onExpenseDescriptionInput()"
-
-                >
-
-                <button
-
-                    id="expense-clear-description"
-
-                    class="expense-input-clear"
-
-                    type="button"
-
-                    aria-label="Очистити опис витрати"
-
-                    onclick="clearExpenseDescription()"
-
-                    hidden
-
-                >×</button>
-
-            </div>
-
-            <div id="expense-smart-hint" class="expense-smart-hint">
-
-                Можна написати просто <strong>200 таксі</strong> в одному полі — суму заповнимо самі.
-
-            </div>
-
-
-            <div class="expense-chip-heading">Спробуй одним натисканням</div>
-
-            <div id="expense-presets" class="expense-presets" aria-label="Популярні витрати"></div>
-
-
-            <div id="expense-prediction" class="prediction expense-category-preview" role="status" aria-live="polite">
-
-                <div class="expense-category-preview-head">
-
-                    <div>
-
-                        <div class="prediction-label" id="expense-prediction-title">✓ Категорію підібрано</div>
-
-                        <div id="expense-prediction-result" class="prediction-result">—</div>
-
+                    <label class="form-label" for="operation-amount">Сума</label>
+                    <div class="operation-amount-control">
+                        <input id="operation-amount" class="form-input" type="text" inputmode="decimal" placeholder="0,00"
+                            autocomplete="off" enterkeyhint="next" aria-describedby="operation-error"
+                            oninput="updateOperationPreview()" required>
+                        <span class="operation-amount-currency" aria-hidden="true">₴</span>
                     </div>
-
-                    <button
-
-                        type="button"
-
-                        class="expense-change-category"
-
-                        id="expense-change-category"
-
-                        aria-expanded="false"
-
-                        aria-controls="expense-category-picker"
-
-                        onclick="toggleExpenseCategoryPicker()"
-
-                    >Змінити</button>
-
                 </div>
-
-                <div id="expense-prediction-saving" class="prediction-saving"></div>
-
+                <div>
+                    <label class="form-label" for="operation-description">Опис</label>
+                    <input id="operation-description" class="form-input" type="text" placeholder="Таксі, зарплата…"
+                        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                        maxlength="180" aria-describedby="operation-error" oninput="updateOperationPreview()" required>
+                </div>
+                <p id="operation-error" class="operation-error" role="alert" hidden></p>
             </div>
 
-
-            <!-- Вибір вручну відкривається лише за бажанням -->
-
-            <div id="expense-category-picker" class="expense-category-picker" hidden>
-
-                <div class="expense-picker-heading">Вибери категорію</div>
-
-                <div id="expense-main-categories" class="expense-category-grid"></div>
-
-                <div class="expense-picker-heading expense-sub-heading">Уточни підкатегорію</div>
-
-                <div id="expense-subcategory-chips" class="expense-subcategory-chips"></div>
-
-                <label class="expense-remember-option" for="expense-remember-rule">
-
-                    <input type="checkbox" id="expense-remember-rule" checked>
-
-                    <span>Запам’ятати цей вибір для такої назви</span>
-
-                </label>
-
-                <button class="expense-reset-category" type="button" onclick="resetExpenseCategory()">
-
-                    ↻ Повернути автовизначення
-
-                </button>
-
+            <div id="operation-preview" class="operation-preview" hidden>
+                <div role="status" aria-live="polite" aria-atomic="true">
+                    <div class="operation-preview-head">
+                        <span id="operation-preview-type" class="operation-preview-type"></span>
+                        <strong id="operation-preview-amount"></strong>
+                    </div>
+                    <p id="operation-preview-description" class="operation-preview-description"></p>
+                </div>
+                <div class="operation-type-row">
+                    <label class="form-label" for="operation-type">Тип операції</label>
+                    <select id="operation-type" class="form-input" onchange="updateOperationPreview()">
+                        <option value="auto">Автоматично</option>
+                        <option value="expense">Витрата</option>
+                        <option value="income">Дохід</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- Службове поле для наявної логіки збереження -->
-
-            <select id="expense-category-select" hidden aria-hidden="true" tabindex="-1"></select>
-
-
-            <!-- ОЧ: як у попередній версії, доступна без додаткових меню -->
-
-            <div class="installment-toggle expense-oc-toggle">
-
-                        <div>
-
-                            <strong>💳 Це оплата частинами?</strong>
-
-                            <small>Для великих покупок · враховуємо лише оплачені платежі</small>
-
+            <details id="operation-details" class="operation-details">
+                <summary>Додатково</summary>
+                <div class="operation-details-body">
+                    <label class="form-label" for="operation-date">Дата операції</label>
+                    <input id="operation-date" class="form-input" type="date">
+                    <div id="operation-expense-options" hidden>
+                        <div id="expense-prediction" class="prediction expense-category-preview" role="status" aria-live="polite">
+                            <div class="expense-category-preview-head">
+                                <div>
+                                    <div class="prediction-label" id="expense-prediction-title">✓ Категорію підібрано</div>
+                                    <div id="expense-prediction-result" class="prediction-result">—</div>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="expense-change-category"
+                                    id="expense-change-category"
+                                    aria-expanded="false"
+                                    aria-controls="expense-category-picker"
+                                    onclick="toggleExpenseCategoryPicker()"
+                                >Змінити</button>
+                            </div>
+                            <div id="expense-prediction-saving" class="prediction-saving"></div>
                         </div>
 
-                        <label class="switch">
-
-                            <input id="expense-installment" type="checkbox" onchange="toggleInstallmentFields()">
-
-                            <span class="switch-slider"></span>
-
-                        </label>
-
+                        <div id="expense-category-picker" class="expense-category-picker" hidden>
+                            <div class="expense-picker-heading">Вибери категорію</div>
+                            <div id="expense-main-categories" class="expense-category-grid"></div>
+                            <div class="expense-picker-heading expense-sub-heading">Уточни підкатегорію</div>
+                            <div id="expense-subcategory-chips" class="expense-subcategory-chips"></div>
+                            <label class="expense-remember-option" for="expense-remember-rule">
+                                <input type="checkbox" id="expense-remember-rule" checked>
+                                <span>Запам’ятати цей вибір для такої назви</span>
+                            </label>
+                            <button class="expense-reset-category" type="button" onclick="resetExpenseCategory()">
+                                ↻ Повернути автовизначення
+                            </button>
+                        </div>
+                        <select id="expense-category-select" hidden aria-hidden="true" tabindex="-1"></select>
+                        <div class="installment-toggle expense-oc-toggle">
+                            <div>
+                                <strong id="operation-installment-label">Оплата частинами</strong>
+                                <small id="operation-installment-hint">Витрати враховують лише сплачені платежі</small>
+                            </div>
+                            <label class="switch">
+                                <input id="expense-installment" type="checkbox" onchange="toggleInstallmentFields()"
+                                    aria-labelledby="operation-installment-label" aria-describedby="operation-installment-hint"
+                                    aria-controls="installment-fields">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div id="installment-fields" class="installment-fields">
+                            <p id="operation-bank-label" class="form-label">Банк</p>
+                            <div class="bank-selector" role="group" aria-labelledby="operation-bank-label">
+                                <button type="button" class="bank-option" data-bank="mono" onclick="selectInstallmentBank('mono')">
+                                    <span class="bank-option-icon" aria-hidden="true">m</span>
+                                    <span class="bank-option-name">Monobank</span>
+                                </button>
+                                <button type="button" class="bank-option" data-bank="privat" onclick="selectInstallmentBank('privat')">
+                                    <span class="bank-option-icon" aria-hidden="true">P</span>
+                                    <span class="bank-option-name">Приват</span>
+                                </button>
+                                <button type="button" class="bank-option" data-bank="pumb" onclick="selectInstallmentBank('pumb')">
+                                    <span class="bank-option-icon" aria-hidden="true">П</span>
+                                    <span class="bank-option-name">ПУМБ</span>
+                                </button>
+                            </div>
+                            <label class="form-label" for="installment-term">Термін</label>
+                            <select id="installment-term" class="form-input" onchange="updateInstallmentPreview()">
+                                <option value="">Обери термін</option>
+                                <option value="2">2 місяці</option>
+                                <option value="3">3 місяці</option>
+                                <option value="4">4 місяці</option>
+                                <option value="5">5 місяців</option>
+                                <option value="6">6 місяців</option>
+                                <option value="7">7 місяців</option>
+                                <option value="8">8 місяців</option>
+                                <option value="9">9 місяців</option>
+                                <option value="10">10 місяців</option>
+                                <option value="11">11 місяців</option>
+                                <option value="12">12 місяців</option>
+                                <option value="13">13 місяців</option>
+                                <option value="14">14 місяців</option>
+                                <option value="15">15 місяців</option>
+                                <option value="16">16 місяців</option>
+                                <option value="17">17 місяців</option>
+                                <option value="18">18 місяців</option>
+                                <option value="19">19 місяців</option>
+                                <option value="20">20 місяців</option>
+                                <option value="21">21 місяць</option>
+                                <option value="22">22 місяці</option>
+                                <option value="23">23 місяці</option>
+                                <option value="24">24 місяці</option>
+                            </select>
+                            <div id="installment-preview" class="installment-preview" style="display:none;">
+                                <span class="installment-preview-label">Щомісячний платіж</span>
+                                <strong id="installment-monthly-payment" class="installment-preview-value">—</strong>
+                            </div>
+                            <p id="installment-first-payment-note" class="installment-first-payment-note" role="status" hidden></p>
+                        </div>
                     </div>
-
-
-            <!-- INSTALLMENT FIELDS -->
-
-
-            <div id="installment-fields" class="installment-fields">
-
-
-                <label class="form-label">
-
-                    Банк
-
-                </label>
-
-
-                <div class="bank-selector">
-
-
-                    <button
-
-                        type="button"
-
-                        class="bank-option"
-
-                        data-bank="mono"
-
-                        onclick="selectInstallmentBank('mono')"
-
-                    >
-
-                        <span class="bank-option-icon">m</span>
-
-                        <span class="bank-option-name">Monobank</span>
-
-                    </button>
-
-
-                    <button
-
-                        type="button"
-
-                        class="bank-option"
-
-                        data-bank="privat"
-
-                        onclick="selectInstallmentBank('privat')"
-
-                    >
-
-                        <span class="bank-option-icon">P</span>
-
-                        <span class="bank-option-name">Приват</span>
-
-                    </button>
-
-
-                    <button
-
-                        type="button"
-
-                        class="bank-option"
-
-                        data-bank="pumb"
-
-                        onclick="selectInstallmentBank('pumb')"
-
-                    >
-
-                        <span class="bank-option-icon">П</span>
-
-                        <span class="bank-option-name">ПУМБ</span>
-
-                    </button>
-
-
                 </div>
+            </details>
 
-
-
-                <label class="form-label">
-
-                    Термін
-
-                </label>
-
-
-                <select
-
-                    id="installment-term"
-
-                    class="form-input"
-
-                    onchange="updateInstallmentPreview()"
-
-                >
-
-
-                    <option value="">
-
-                        Обери термін
-
-                    </option>
-
-
-                    <option value="2">2 місяці</option>
-
-                    <option value="3">3 місяці</option>
-
-                    <option value="4">4 місяці</option>
-
-                    <option value="5">5 місяців</option>
-
-                    <option value="6">6 місяців</option>
-
-                    <option value="7">7 місяців</option>
-
-                    <option value="8">8 місяців</option>
-
-                    <option value="9">9 місяців</option>
-
-                    <option value="10">10 місяців</option>
-
-                    <option value="11">11 місяців</option>
-
-                    <option value="12">12 місяців</option>
-
-                    <option value="13">13 місяців</option>
-
-                    <option value="14">14 місяців</option>
-
-                    <option value="15">15 місяців</option>
-
-                    <option value="16">16 місяців</option>
-
-                    <option value="17">17 місяців</option>
-
-                    <option value="18">18 місяців</option>
-
-                    <option value="19">19 місяців</option>
-
-                    <option value="20">20 місяців</option>
-
-                    <option value="21">21 місяць</option>
-
-                    <option value="22">22 місяці</option>
-
-                    <option value="23">23 місяці</option>
-
-                    <option value="24">24 місяці</option>
-
-
-                </select>
-
-
-
-                <div id="installment-preview" class="installment-preview" style="display:none;">
-
-
-                    <span class="installment-preview-label">
-
-                        Щомісячний платіж
-
-                    </span>
-
-
-                    <strong id="installment-monthly-payment" class="installment-preview-value">
-
-                        —
-
-                    </strong>
-
-
-                </div>
-
-
-            </div>
-
-
-            <button
-
-                class="primary-button large"
-
-                onclick="saveExpense()"
-
-            >
-
-                Додати витрату
-
-            </button>
-
-
-        </div>
-
-
+            <button id="operation-submit" class="primary-button large" type="submit">Додати операцію</button>
+        </form>
     </div>
-
-
 </div>
-
-
-
-
-<!-- =========================================================
-
-     INCOME MODAL
-
-========================================================= -->
-
-
-<div
-
-    id="income-modal"
-
-    class="modal"
-
->
-
-
-    <div
-
-        class="modal-backdrop"
-
-        onclick="closeModal('income-modal')"
-
-    ></div>
-
-
-
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="income-modal-title">
-
-
-        <div class="modal-handle"></div>
-
-
-
-        <div class="modal-header">
-
-
-            <h2 id="income-modal-title">
-
-                Новий дохід
-
-            </h2>
-
-
-            <button
-
-                type="button"
-                class="modal-close"
-                aria-label="Закрити"
-
-                onclick="closeModal('income-modal')"
-
-            >
-
-                ×
-
-            </button>
-
-
-        </div>
-
-
-
-        <div class="modal-body">
-
-
-            <label class="form-label" for="income-amount">
-
-                Сума
-
-            </label>
-
-
-            <div class="amount-input-wrapper">
-
-
-                <input
-
-                    id="income-amount"
-
-                    type="text"
-
-                    inputmode="decimal"
-
-                    autocomplete="off"
-
-                    placeholder="0"
-
-                >
-
-
-                <span>
-
-                    ₴
-
-                </span>
-
-
-            </div>
-
-
-
-            <label class="form-label" for="income-description">
-
-                Опис
-
-            </label>
-
-
-            <input
-
-                id="income-description"
-
-                class="form-input"
-
-                type="text"
-
-                placeholder="Зарплата, стипендія..."
-
-            >
-
-
-
-            <label class="form-label" for="income-date">Дата</label>
-
-            <input id="income-date" class="form-input" type="date">
-
-
-            <button
-
-                class="primary-button large"
-
-                onclick="saveIncome()"
-
-            >
-
-                Додати дохід
-
-            </button>
-
-
-        </div>
-
-
-    </div>
-
-
-</div>
-
-
-
 
 <!-- =========================================================
 

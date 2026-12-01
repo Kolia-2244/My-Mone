@@ -1,0 +1,479 @@
+/* Кольори мініатюр і палітри застосунку. */
+:root[data-theme="classic"],
+.theme-preview[data-palette="classic"] {
+    --preview-bg: #070b15;
+    --preview-card: #1b2842;
+    --preview-text: #f8faff;
+    --preview-accent: #83a8ff;
+}
+
+:root[data-theme="graphite"],
+.theme-preview[data-palette="graphite"] {
+    --preview-bg: #12171b;
+    --preview-card: #222b31;
+    --preview-text: #eff5f7;
+    --preview-accent: #9ae0d1;
+    --theme-muted: #b4c6cb;
+    --theme-comparison: #c0a7ef;
+}
+
+:root[data-theme="ocean"],
+.theme-preview[data-palette="ocean"] {
+    --preview-bg: #071c2b;
+    --preview-card: #103149;
+    --preview-text: #edf9ff;
+    --preview-accent: #79d8ff;
+    --theme-muted: #b6d1e0;
+    --theme-comparison: #b3b4ff;
+}
+
+:root[data-theme="forest"],
+.theme-preview[data-palette="forest"] {
+    --preview-bg: #101e16;
+    --preview-card: #1e3426;
+    --preview-text: #f0faf1;
+    --preview-accent: #b3e28d;
+    --theme-muted: #bed1b7;
+    --theme-comparison: #edcf83;
+    --theme-earlier: #8cd9fb;
+}
+
+:root[data-theme="plum"],
+.theme-preview[data-palette="plum"] {
+    --preview-bg: #211428;
+    --preview-card: #392345;
+    --preview-text: #fff2fb;
+    --preview-accent: #f4ade4;
+    --theme-muted: #d7bddb;
+    --theme-comparison: #c2b1ff;
+}
+
+:root[data-theme="contrast"],
+.theme-preview[data-palette="contrast"] {
+    --preview-bg: #050505;
+    --preview-card: #141414;
+    --preview-text: #ffffff;
+    --preview-accent: #ffed45;
+    --theme-muted: #e5e5e5;
+    --theme-comparison: #9dcbff;
+    --theme-earlier: #ffed45;
+    --theme-outline: #a6a6a6;
+}
+
+:root[data-theme="light"],
+.theme-preview[data-palette="light"] {
+    --preview-bg: #eff4fb;
+    --preview-card: #ffffff;
+    --preview-text: #182842;
+    --preview-accent: #264eac;
+    --theme-muted: #4e637d;
+    --theme-comparison: #5541a5;
+}
+
+:root[data-theme="sand"],
+.theme-preview[data-palette="sand"] {
+    --preview-bg: #f5ebd6;
+    --preview-card: #fffbf1;
+    --preview-text: #342617;
+    --preview-accent: #854821;
+    --theme-muted: #66533a;
+    --theme-comparison: #54419b;
+}
+
+:root[data-theme="lavender"],
+.theme-preview[data-palette="lavender"] {
+    --preview-bg: #f1ebfa;
+    --preview-card: #fefbff;
+    --preview-text: #302349;
+    --preview-accent: #6838ac;
+    --theme-muted: #625177;
+    --theme-comparison: #3e529b;
+}
+
+:root[data-theme]:not([data-theme="classic"]) {
+    --bg: var(--preview-bg);
+    --bg-secondary: color-mix(in srgb, var(--card), var(--bg) 45%);
+    --card: var(--preview-card);
+    --card-light: color-mix(in srgb, var(--text) 7%, var(--card));
+    --card-hover: color-mix(in srgb, var(--text) 11%, var(--card));
+    --text: var(--preview-text);
+    --text-secondary: var(--theme-muted);
+    --text-muted: var(--theme-muted);
+    --blue: var(--preview-accent);
+    --purple: var(--theme-comparison);
+    --green: #89eab8;
+    --red: #ffacb8;
+    --orange: #ffd091;
+    --yellow: var(--orange);
+    --blue-soft: color-mix(in srgb, var(--blue) 13%, var(--card));
+    --purple-soft: color-mix(in srgb, var(--purple) 13%, var(--card));
+    --green-soft: color-mix(in srgb, var(--green) 11%, var(--card));
+    --red-soft: color-mix(in srgb, var(--red) 11%, var(--card));
+    --orange-soft: color-mix(in srgb, var(--orange) 11%, var(--card));
+    --yellow-soft: var(--orange-soft);
+    --border: var(--theme-outline, color-mix(in srgb, var(--text) 21%, var(--card)));
+    --theme-selected: color-mix(in srgb, var(--blue) 16%, var(--card));
+    --theme-on-accent: #101622;
+    --theme-shadow: rgba(4, 9, 18, .31);
+    --shadow: 0 20px 50px var(--theme-shadow);
+    color-scheme: dark;
+}
+
+:root[data-theme]:is([data-theme="light"], [data-theme="sand"], [data-theme="lavender"]) {
+    --green: #166341;
+    --red: #9e274a;
+    --orange: #80520b;
+    --theme-on-accent: #fff;
+    --theme-shadow: rgba(32, 29, 58, .15);
+    color-scheme: light;
+}
+
+/* Поверхні й навігація. */
+:root[data-theme]:not([data-theme="classic"]) body {
+    background: var(--bg);
+    color: var(--text);
+    accent-color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) body::before {
+    background: radial-gradient(ellipse at 50% 10%, var(--blue-soft), transparent 65%);
+}
+
+:root[data-theme]:not([data-theme="classic"]) body::after {
+    background: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) ::selection {
+    background: var(--blue);
+    color: var(--theme-on-accent);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :focus-visible {
+    outline-color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .page-title {
+    background: none;
+    color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .card, .transaction-card, .category-card, .insight-card, .saving-card,
+    .subcategory-progress-card, .budget-category, .goal-card, .installment-card,
+    .analytics-small-card, .comparison-small-card, .bank-card, .settings-card,
+    .budget-big-card, .chart-card, .analytics-main-card, .comparison-main-card,
+    .comparison-result-card, .installment-intro, .subcategory-card,
+    .settings-profile, .quick-action, .empty-state, .analytics-source,
+    .modal-content, .bottom-nav, .toast
+) {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: 0 6px 18px var(--theme-shadow);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.modal-content, .bottom-nav, .toast) {
+    box-shadow: var(--shadow);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.balance-card, .cashflow-card, .spending-calendar) {
+    background: linear-gradient(140deg, var(--theme-selected), var(--card) 73%);
+    border-color: var(--border);
+    box-shadow: 0 8px 23px var(--theme-shadow);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .balance-card::before {
+    border-color: var(--border);
+    background: transparent;
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .balance-label, .balance-month, .balance-stat-label, .transaction-category,
+    .chart-day, .modal-body .form-label, .operation-form .form-label,
+    .operation-amount-currency, .operation-details summary, .expense-picker-heading,
+    .expense-remember-option, .prediction-saving
+) {
+    color: var(--text-secondary);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .balance-value, .balance-stat-value, .analytics-small-card strong,
+    .comparison-small-card strong, .operation-preview-description
+) {
+    color: var(--text);
+    text-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .header-button, .balance-month, .balance-stat, .modal-close, .secondary-button,
+    .filter-button, .month-arrow, .analytics-mode-selector, .settings-row input,
+    .expense-category-picker, .expense-main-chip, .expense-sub-chip, .installment-fields,
+    .installment-toggle, .bank-option, .operation-preview, .toast-action
+) {
+    background: var(--card-light);
+    color: var(--text);
+    border-color: var(--border);
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .header-button, .modal-close, .secondary-button, .filter-button, .month-arrow,
+    .settings-row-button, .settings-action
+):hover {
+    background: var(--card-hover);
+    border-color: var(--blue);
+    color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .filter-button.active, .analytics-mode-button.active, .category-card[aria-expanded="true"],
+    .bank-option.active, .expense-main-chip.active, .expense-sub-chip.active
+) {
+    background: var(--theme-selected);
+    color: var(--text);
+    border-color: var(--blue);
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .primary-button, .header-avatar, .settings-avatar, .bottom-nav .nav-add-icon
+) {
+    background: var(--blue);
+    color: var(--theme-on-accent);
+    border-color: var(--blue);
+    box-shadow: 0 5px 14px var(--theme-shadow);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .bottom-nav::before {
+    background: var(--theme-selected);
+    border-color: var(--border);
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) .bottom-nav .nav-item {
+    color: var(--text-secondary);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .bottom-nav :is(.nav-item.active, .nav-item.active .nav-icon) {
+    color: var(--blue);
+    filter: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .transaction-icon, .category-icon, .installment-icon, .settings-item-icon,
+    .insight-icon, .category-card[aria-expanded="true"] .category-icon
+) {
+    background: var(--blue-soft);
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .text-button, .section-action, .settings-action, .expense-reset-category, #comparison-reset
+) {
+    color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .danger-button, .settings-row-button.danger, .transaction-amount.expense,
+    .spending-calendar-amount, .operation-error
+),
+:root[data-theme]:not([data-theme="classic"]) #home-expenses {
+    color: var(--red);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.transaction-amount.income, .toast-icon),
+:root[data-theme]:not([data-theme="classic"]) #home-income {
+    color: var(--green);
+}
+
+/* Аналітика, календар і показники. */
+:root[data-theme]:not([data-theme="classic"]) .home-analytics {
+    --cashflow-income: var(--green);
+    --cashflow-expense: var(--red);
+    --cashflow-previous: var(--purple);
+    --cashflow-earlier: var(--theme-earlier, var(--orange));
+    --cashflow-muted: var(--text-secondary);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .analytics-overview, .analytics-overview > div + div, .analytics-comparison-period,
+    .analytics-comparison-table :is(th, td), .operation-details, .operation-type-row
+) {
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .analytics-category-panel .subcategory-card {
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) .cashflow-chart:has(.cashflow-day) {
+    background-image: repeating-linear-gradient(to top, var(--border) 0 1px, transparent 1px 25%);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .cashflow-day:is(:hover, [aria-pressed="true"]) {
+    background: var(--theme-selected);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .spending-calendar-days {
+    scrollbar-color: var(--text-secondary) var(--card-light);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .spending-calendar-day {
+    background: var(--card-light);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .spending-calendar-day.has-expenses, .danger-button, .danger-button:hover
+) {
+    background: var(--red-soft);
+    border-color: var(--red);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .spending-calendar-day[aria-pressed="true"] {
+    background: var(--theme-selected);
+    border-color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .spending-calendar-day[aria-current="date"] .spending-calendar-date {
+    color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .progress, .goal-progress, .subcategory-progress, .installment-progress-bar,
+    .analytics-source-track, .category-share-track, .switch-slider
+) {
+    background: var(--card-hover);
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.progress-bar, .goal-progress-fill, .chart-bar) {
+    background: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .progress-bar.warning {
+    background: var(--orange);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .progress-bar.danger {
+    background: var(--red);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .subcategory-progress-fill {
+    background: var(--purple);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.installment-progress-fill, .switch input:checked + .switch-slider) {
+    background: var(--green);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .switch-slider::before {
+    background: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .switch input:checked + .switch-slider::before {
+    background: var(--bg);
+}
+
+/* Поля, форми та повідомлення. */
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .search-box input, .form-input, .form-select, .form-textarea, select option
+) {
+    background: var(--bg-secondary);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(
+    .search-box input, .form-input, .form-select, .form-textarea, .settings-row input
+):focus {
+    background: var(--card);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+:root[data-theme]:not([data-theme="classic"]) input::placeholder,
+:root[data-theme]:not([data-theme="classic"]) textarea::placeholder {
+    color: var(--text-muted);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .amount-input-wrapper {
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .amount-input-wrapper:focus-within {
+    border-color: var(--blue);
+    box-shadow: none;
+}
+
+:root[data-theme]:not([data-theme="classic"]) .amount-input-wrapper input {
+    color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .operation-fields .form-input[aria-invalid="true"] {
+    border-color: var(--red);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .modal-handle {
+    background: var(--text-muted);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .operation-preview {
+    --operation-type-color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .operation-preview[data-type="expense"] {
+    --operation-type-color: var(--red);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .operation-preview[data-type="income"] {
+    --operation-type-color: var(--green);
+}
+
+:root[data-theme]:not([data-theme="classic"]) #add-operation-modal .expense-oc-toggle {
+    background: var(--card-light);
+    border-color: var(--border);
+}
+
+:root[data-theme]:not([data-theme="classic"]) #add-operation-modal .expense-oc-toggle small {
+    color: var(--text-secondary);
+}
+
+:root[data-theme]:not([data-theme="classic"]) #expense-installment:focus-visible + .switch-slider {
+    outline-color: var(--blue);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.prediction, .expense-change-category, .toast-icon) {
+    background: var(--green-soft);
+    border-color: var(--green);
+}
+
+:root[data-theme]:not([data-theme="classic"]) :is(.prediction-label, .expense-change-category) {
+    color: var(--green);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .expense-category-preview.needs-choice,
+:root[data-theme]:not([data-theme="classic"]) .expense-category-preview.needs-choice .expense-change-category,
+:root[data-theme]:not([data-theme="classic"]) .backup-banner {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .expense-category-preview.needs-choice :is(.prediction-label, .expense-change-category) {
+    color: var(--orange);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .expense-category-preview .prediction-result {
+    color: var(--text);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .installment-preview {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+}
+
+:root[data-theme]:not([data-theme="classic"]) .backup-banner-button {
+    background: var(--orange);
+    color: var(--theme-on-accent);
+}

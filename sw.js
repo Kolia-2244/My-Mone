@@ -15,7 +15,7 @@
    ========================================================= */
 
 
-const CACHE_NAME = "my-mone-spending-calendar-v9";
+const CACHE_NAME = "my-mone-first-installment-v17";
 
 
 const APP_FILES = [
@@ -25,6 +25,10 @@ const APP_FILES = [
     "./index.html",
 
     "./style.css",
+
+    "./themes.css",
+
+    "./theme.js",
 
     "./app.js",
 
